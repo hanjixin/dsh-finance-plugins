@@ -1,0 +1,10 @@
+{
+  "name": "dsh-tool-macro-data",
+  "version": "1.0.0",
+  "description": "宏观经济数据工具（世界银行）",
+  "main": "src/index.js",
+  "type": "module",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}

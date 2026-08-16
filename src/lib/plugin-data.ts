@@ -343,6 +343,72 @@ export const plugins: PluginInfo[] = [
     color: "#ef4444",
     glowClass: "glow-rose",
   },
+  {
+    id: "dsh-tool-a-stock",
+    name: "A股行情数据",
+    packageName: "dsh-tool-a-stock",
+    description:
+      "A股实时行情查询工具。对接腾讯财经数据源，支持沪深两市所有股票，提供实时价格、涨跌幅、成交量、换手率、市盈率、市值等数据。",
+    longDescription:
+      "A股实时行情查询工具，对接腾讯财经数据源，支持沪深两市所有股票。提供实时价格、涨跌幅、成交量、换手率、市盈率、市值等数据，支持批量查询多只股票。",
+    category: "data",
+    categoryLabel: "数据工具",
+    icon: "TrendingUp",
+    version: "0.1.0",
+    status: "stable",
+    tools: [
+      { name: "get_a_stock_quote", description: "获取A股实时行情" },
+      { name: "get_a_stock_batch", description: "批量获取A股行情" },
+    ],
+    tags: ["A股", "沪深", "茅台", "平安", "宁德时代"],
+    installCommand: "dsh plugin install dsh-tool-a-stock",
+    color: "#dc2626",
+    glowClass: "glow-rose",
+  },
+  {
+    id: "dsh-tool-macro-data",
+    name: "宏观经济数据",
+    packageName: "dsh-tool-macro-data",
+    description:
+      "全球宏观经济指标查询工具。对接世界银行API，支持GDP、CPI、失业率、人口、进出口等指标，覆盖200+国家和地区的历史数据。",
+    longDescription:
+      "全球宏观经济指标查询工具，对接世界银行公开API。支持GDP、CPI、失业率、人口、进出口等核心指标查询，覆盖200+国家和地区的历史数据，支持多国对比分析。",
+    category: "data",
+    categoryLabel: "数据工具",
+    icon: "Globe",
+    version: "0.1.0",
+    status: "stable",
+    tools: [
+      { name: "get_economic_indicator", description: "查询经济指标" },
+      { name: "compare_countries", description: "对比多国数据" },
+    ],
+    tags: ["GDP", "CPI", "失业率", "世界银行", "宏观经济"],
+    installCommand: "dsh plugin install dsh-tool-macro-data",
+    color: "#0891b2",
+    glowClass: "glow-cyan",
+  },
+  {
+    id: "dsh-tool-fund-data",
+    name: "基金净值数据",
+    packageName: "dsh-tool-fund-data",
+    description:
+      "基金净值查询工具。对接天天基金/东方财富数据源，支持基金净值查询、基金估值、基金搜索等功能，覆盖全市场公募基金。",
+    longDescription:
+      "基金净值查询工具，对接天天基金和东方财富数据源。支持基金净值查询、实时估值、基金搜索等功能，覆盖全市场公募基金，帮助投资者跟踪基金表现。",
+    category: "portfolio",
+    categoryLabel: "投资管理",
+    icon: "PiggyBank",
+    version: "0.1.0",
+    status: "stable",
+    tools: [
+      { name: "get_fund_nav", description: "查询基金净值" },
+      { name: "search_fund", description: "搜索基金" },
+    ],
+    tags: ["基金", "净值", "估值", "公募", "天天基金"],
+    installCommand: "dsh plugin install dsh-tool-fund-data",
+    color: "#7c3aed",
+    glowClass: "glow-violet",
+  },
 ];
 
 export const categories = [

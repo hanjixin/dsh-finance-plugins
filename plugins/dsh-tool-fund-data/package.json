@@ -1,0 +1,10 @@
+{
+  "name": "dsh-tool-fund-data",
+  "version": "1.0.0",
+  "description": "基金净值数据工具",
+  "main": "src/index.js",
+  "type": "module",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}
