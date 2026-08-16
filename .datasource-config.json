@@ -1,0 +1,6 @@
+{
+  "tushare": {
+    "token": "test_token_123456789",
+    "enabled": true
+  }
+}
