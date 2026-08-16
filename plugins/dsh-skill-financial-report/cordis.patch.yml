@@ -1,0 +1,5 @@
+# DSH Financial Report Skill Plugin
+plugins:
+  - insert:
+      - id: financial-report
+        name: dsh-skill-financial-report

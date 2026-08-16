@@ -1,0 +1,15 @@
+{
+  "name": "dsh-plugin-risk-engine",
+  "version": "0.1.0",
+  "description": "DSH 风控规则引擎插件 - 可配置的交易风险评估与安全护栏",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=0.1.0"
+  },
+  "keywords": ["dsh-plugin", "finance", "risk-control", "compliance", "security"],
+  "license": "MIT"
+}

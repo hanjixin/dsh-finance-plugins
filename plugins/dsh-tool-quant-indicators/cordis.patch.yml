@@ -1,0 +1,5 @@
+# DSH Quantitative Indicators Tool Plugin
+plugins:
+  - insert:
+      - id: quant-indicators
+        name: dsh-tool-quant-indicators

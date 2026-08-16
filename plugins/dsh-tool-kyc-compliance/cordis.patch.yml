@@ -1,0 +1,5 @@
+# DSH KYC Compliance Tool Plugin
+plugins:
+  - insert:
+      - id: kyc-compliance
+        name: dsh-tool-kyc-compliance

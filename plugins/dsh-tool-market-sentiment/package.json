@@ -1,0 +1,15 @@
+{
+  "name": "dsh-tool-market-sentiment",
+  "version": "0.1.0",
+  "description": "DSH 市场舆情监控插件 - 金融新闻聚合、情感分析、事件提取",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=0.1.0"
+  },
+  "keywords": ["dsh-plugin", "finance", "sentiment", "news", "monitoring"],
+  "license": "MIT"
+}

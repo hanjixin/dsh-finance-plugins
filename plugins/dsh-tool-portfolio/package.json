@@ -1,0 +1,15 @@
+{
+  "name": "dsh-tool-portfolio",
+  "version": "0.1.0",
+  "description": "DSH 投资组合分析插件 - 资产配置、风险评估、绩效分析",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=0.1.0"
+  },
+  "keywords": ["dsh-plugin", "finance", "portfolio", "investment", "asset-allocation"],
+  "license": "MIT"
+}

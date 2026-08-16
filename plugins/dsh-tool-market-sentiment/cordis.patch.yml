@@ -1,0 +1,5 @@
+# DSH Market Sentiment Tool Plugin
+plugins:
+  - insert:
+      - id: market-sentiment
+        name: dsh-tool-market-sentiment

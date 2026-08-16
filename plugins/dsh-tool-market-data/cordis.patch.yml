@@ -1,0 +1,5 @@
+# DSH Market Data Tool Plugin
+plugins:
+  - insert:
+      - id: market-data
+        name: dsh-tool-market-data

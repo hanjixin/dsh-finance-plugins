@@ -1,0 +1,16 @@
+{
+  "name": "dsh-tool-market-data",
+  "version": "0.1.0",
+  "description": "DSH 金融数据查询工具插件 - 实时行情、财务数据、宏观经济指标",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=0.1.0"
+  },
+  "keywords": ["dsh-plugin", "finance", "market-data", "stock", "realtime"],
+  "license": "MIT"
+}

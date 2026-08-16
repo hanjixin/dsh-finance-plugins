@@ -1,0 +1,5 @@
+# DSH Risk Engine Plugin
+plugins:
+  - insert:
+      - id: risk-engine
+        name: dsh-plugin-risk-engine

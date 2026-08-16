@@ -1,0 +1,5 @@
+# DSH Portfolio Analysis Tool Plugin
+plugins:
+  - insert:
+      - id: portfolio
+        name: dsh-tool-portfolio
