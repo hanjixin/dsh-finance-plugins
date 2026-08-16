@@ -32,7 +32,7 @@ import {
   Send,
   Bot,
   User,
-  Settings,
+
 } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; color?: string }>> = {
@@ -727,13 +727,9 @@ export default function Home() {
               >
                 快速开始
               </a>
-              <a
-                href="/settings"
-                className="flex items-center gap-1 text-xs text-cyan-400 transition-colors hover:text-cyan-300"
-              >
-                <Settings className="w-3 h-3" />
-                数据源配置
-              </a>
+              <span className="flex items-center gap-1 text-xs text-[#94a3b8]">
+                在 DSH 对话中配置数据源
+              </span>
             </div>
           </div>
         </header>

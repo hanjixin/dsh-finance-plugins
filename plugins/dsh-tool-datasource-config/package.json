@@ -1,0 +1,10 @@
+{
+  "name": "dsh-tool-datasource-config",
+  "version": "1.0.0",
+  "description": "数据源配置管理工具",
+  "main": "src/index.js",
+  "type": "module",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}
