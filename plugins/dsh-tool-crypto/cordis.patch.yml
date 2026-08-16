@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: crypto
+        name: dsh-tool-crypto

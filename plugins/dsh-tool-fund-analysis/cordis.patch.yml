@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: fund-analysis
+        name: dsh-tool-fund-analysis

@@ -1,0 +1,11 @@
+{
+  "name": "dsh-tool-crypto",
+  "version": "0.1.0",
+  "description": "DSH 加密货币行情与链上数据插件 - 代币价格、Gas费、链上指标",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "build": "tsc" },
+  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
+  "keywords": ["dsh-plugin", "finance", "crypto", "blockchain", "defi"],
+  "license": "MIT"
+}

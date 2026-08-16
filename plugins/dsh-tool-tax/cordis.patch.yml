@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: tax
+        name: dsh-tool-tax

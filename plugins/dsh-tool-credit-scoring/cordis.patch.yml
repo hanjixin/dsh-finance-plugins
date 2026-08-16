@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: credit-scoring
+        name: dsh-tool-credit-scoring

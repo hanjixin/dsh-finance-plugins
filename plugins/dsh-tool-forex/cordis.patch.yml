@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: forex
+        name: dsh-tool-forex

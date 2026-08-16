@@ -1,0 +1,11 @@
+{
+  "name": "dsh-tool-credit-scoring",
+  "version": "0.1.0",
+  "description": "DSH 信用评分模型插件 - 个人/企业信用评估、风险分级",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "build": "tsc" },
+  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
+  "keywords": ["dsh-plugin", "finance", "credit-score", "risk-assessment"],
+  "license": "MIT"
+}

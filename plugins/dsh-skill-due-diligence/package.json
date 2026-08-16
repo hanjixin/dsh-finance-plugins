@@ -1,0 +1,11 @@
+{
+  "name": "dsh-skill-due-diligence",
+  "version": "0.1.0",
+  "description": "DSH 尽职调查 Skill 插件 - 企业尽调报告自动生成",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "build": "tsc" },
+  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
+  "keywords": ["dsh-plugin", "finance", "due-diligence", "investment-banking"],
+  "license": "MIT"
+}

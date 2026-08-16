@@ -1,0 +1,11 @@
+{
+  "name": "dsh-tool-esg",
+  "version": "0.1.0",
+  "description": "DSH ESG 评级分析插件 - 环境、社会、治理评分与对比",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "build": "tsc" },
+  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
+  "keywords": ["dsh-plugin", "finance", "esg", "sustainability", "green-finance"],
+  "license": "MIT"
+}

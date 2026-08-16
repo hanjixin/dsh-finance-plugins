@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: due-diligence
+        name: dsh-skill-due-diligence

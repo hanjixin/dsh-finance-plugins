@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: regulatory
+        name: dsh-tool-regulatory

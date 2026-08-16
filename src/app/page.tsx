@@ -21,6 +21,13 @@ import {
   ArrowRight,
   X,
   Wrench,
+  Globe,
+  Bitcoin,
+  CreditCard,
+  Leaf,
+  FileSearch,
+  Scale,
+  Calculator,
 } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; color?: string }>> = {
@@ -31,6 +38,13 @@ const iconMap: Record<string, React.ComponentType<{ className?: string; color?: 
   Newspaper,
   BadgeCheck,
   PieChart,
+  Globe,
+  Bitcoin,
+  CreditCard,
+  Leaf,
+  FileSearch,
+  Scale,
+  Calculator,
 };
 
 const statusColors: Record<string, { bg: string; text: string; label: string }> = {

@@ -1,0 +1,4 @@
+plugins:
+  - insert:
+      - id: esg
+        name: dsh-tool-esg
