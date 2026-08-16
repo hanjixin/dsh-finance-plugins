@@ -28,6 +28,10 @@ import {
   FileSearch,
   Scale,
   Calculator,
+  MessageCircle,
+  Send,
+  Bot,
+  User,
 } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; color?: string }>> = {
@@ -329,6 +333,332 @@ function ArchitectureDiagram() {
         </div>
       </div>
     </div>
+  );
+}
+
+// --- Chat Demo Types & Component ---
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  tool?: string;
+}
+
+const chatResponses: Record<string, { tool: string; content: string }> = {
+  "行情": {
+    tool: "dsh-tool-market-data",
+    content: `📊 **贵州茅台 (600519.SH) 实时行情**
+
+| 指标 | 数值 |
+|------|------|
+| 最新价 | ¥1,688.00 |
+| 涨跌幅 | +1.25% |
+| 成交量 | 3.2万手 |
+| 成交额 | 54.1亿 |
+| 市盈率(TTM) | 28.6x |
+| 市净率 | 8.9x |
+
+数据更新时间：2024-01-15 15:00:00`,
+  },
+  "财报": {
+    tool: "dsh-skill-financial-report",
+    content: `📄 **财报解析结果**
+
+已提取关键财务指标：
+- **营业收入**: ¥1,505.6亿 (YoY +16.8%)
+- **净利润**: ¥747.3亿 (YoY +19.2%)
+- **毛利率**: 91.5% (行业均值 45.2%)
+- **资产负债率**: 22.3% (安全)
+- **经营性现金流**: ¥682.1亿
+
+⚠️ 风险点：应收账款周转天数同比上升 12%，需关注回款质量。`,
+  },
+  "风险": {
+    tool: "dsh-plugin-risk-engine",
+    content: `🛡️ **交易风险评估报告**
+
+| 维度 | 评分 | 等级 |
+|------|------|------|
+| 交易金额 | 85/100 | 中风险 |
+| 交易频率 | 72/100 | 低风险 |
+| 地域异常 | 15/100 | 低风险 |
+| 设备指纹 | 90/100 | 高风险 |
+| **综合评分** | **65/100** | **中风险** |
+
+建议：设备指纹异常，建议触发二次验证（短信+人脸识别）。`,
+  },
+  "MACD": {
+    tool: "dsh-tool-quant-indicators",
+    content: `📈 **技术指标分析 (600519.SH)**
+
+**MACD (12,26,9)**
+- DIF: +12.35
+- DEA: +10.82
+- MACD柱: +3.06 (红柱放大)
+- 信号: 多头趋势延续
+
+**RSI (14)**
+- RSI: 62.5
+- 信号: 中性偏强，未进入超买区
+
+**布林带 (20,2)**
+- 上轨: ¥1,720
+- 中轨: ¥1,665
+- 下轨: ¥1,610
+- 当前价位于中轨上方，趋势健康`,
+  },
+  "组合": {
+    tool: "dsh-tool-portfolio",
+    content: `💼 **投资组合建议 (稳健型)**
+
+| 资产类别 | 配置比例 | 预期收益 |
+|----------|----------|----------|
+| 沪深300指数 | 30% | 8-12% |
+| 国债/利率债 | 25% | 3-4% |
+| 黄金ETF | 15% | 5-8% |
+| 可转债基金 | 15% | 6-10% |
+| 货币基金 | 15% | 2-3% |
+
+**组合特征**
+- 预期年化收益: 6.5-8.2%
+- 最大回撤: ≤8%
+- 夏普比率: 1.2
+- 相关性分散度: 良好`,
+  },
+  "汇率": {
+    tool: "dsh-tool-forex",
+    content: `💱 **外汇汇率查询**
+
+| 货币对 | 汇率 | 日涨跌 |
+|--------|------|--------|
+| USD/CNY | 7.1685 | -0.12% |
+| EUR/CNY | 7.8234 | +0.08% |
+| GBP/CNY | 9.0812 | +0.15% |
+| JPY/CNY | 0.0482 | -0.05% |
+
+更新时间：2024-01-15 15:30:00`,
+  },
+  "KYC": {
+    tool: "dsh-tool-kyc-compliance",
+    content: `🔍 **KYC 合规筛查结果**
+
+- **身份核验**: ✅ 通过
+- **制裁名单筛查**: ✅ 未命中 OFAC/UN 名单
+- **PEP 筛查**: ✅ 非政治敏感人物
+- **反洗钱风险**: 🟡 中等 (需补充资金来源证明)
+
+建议：补充客户近 6 个月银行流水后完成审核。`,
+  },
+  "ESG": {
+    tool: "dsh-tool-esg",
+    content: `🌱 **ESG 评级分析**
+
+| 维度 | 评分 | 等级 |
+|------|------|------|
+| 环境 (E) | 78/100 | A |
+| 社会 (S) | 82/100 | A+ |
+| 治理 (G) | 71/100 | B+ |
+| **综合** | **77/100** | **A** |
+
+亮点：碳排放同比下降 15%，员工 Diversity 指标行业领先。
+关注点：董事会独立性有待提升。`,
+  },
+  "税": {
+    tool: "dsh-tool-tax",
+    content: `🧮 **税务计算结果**
+
+**个人所得税 (综合所得)**
+- 年收入: ¥500,000
+- 减除费用: ¥60,000
+- 专项扣除: ¥48,000
+- 应纳税所得额: ¥392,000
+- 适用税率: 25%
+- 速算扣除数: ¥31,920
+- **应缴税额: ¥66,080**
+
+💡 筹划建议：可考虑增加专项附加扣除（子女教育、住房贷款等），预计可节税 ¥8,000-12,000。`,
+  },
+};
+
+function getChatResponse(input: string): { tool: string; content: string } {
+  const lower = input.toLowerCase();
+  for (const [keyword, response] of Object.entries(chatResponses)) {
+    if (lower.includes(keyword.toLowerCase())) {
+      return response;
+    }
+  }
+  return {
+    tool: "dsh-tool-market-data",
+    content: `我已收到您的问题："${input}"
+
+当前已加载 15 个金融插件、37 个工具能力。我可以帮您：
+
+- 📊 查询实时行情、财务数据
+- 📄 解析财报、合同文档
+- 🛡️ 评估交易风险等级
+- 📈 计算 MACD/RSI 等技术指标
+- 💼 生成投资组合建议
+- 💱 查询外汇汇率
+- 🔍 KYC 合规筛查
+- 🌱 ESG 评级分析
+- 🧮 税务计算与筹划
+
+请告诉我您具体需要什么帮助？`,
+  };
+}
+
+function ChatDemo() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: "assistant",
+      content: "你好！我是 DSH 金融 Agent，已加载 15 个金融插件。你可以问我行情查询、财报分析、风险评估、技术指标计算等问题。试试下方的快捷提问，或直接输入你的问题。",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+
+  const quickQuestions = [
+    "查一下贵州茅台最新行情",
+    "分析这份财报的风险点",
+    "计算 MACD 和 RSI 指标",
+    "建议一个稳健的投资组合",
+    "查询美元兑人民币汇率",
+  ];
+
+  const handleSend = (text?: string) => {
+    const msg = text || input;
+    if (!msg.trim()) return;
+
+    setMessages((prev) => [...prev, { role: "user", content: msg }]);
+    setInput("");
+    setIsTyping(true);
+
+    setTimeout(() => {
+      const response = getChatResponse(msg);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: response.content, tool: response.tool },
+      ]);
+      setIsTyping(false);
+    }, 1000);
+  };
+
+  return (
+    <>
+      {/* Floating chat button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#06b6d4] text-white shadow-lg shadow-cyan-500/25 transition-all hover:scale-105 hover:bg-[#0891b2] hover:shadow-xl hover:shadow-cyan-500/30"
+      >
+        {isOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+      </button>
+
+      {/* Chat panel */}
+      {isOpen && (
+        <div className="fixed bottom-24 right-6 z-50 flex w-[380px] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-[#1e293b] bg-[#0a0a0f] shadow-2xl shadow-black/50">
+          {/* Header */}
+          <div className="flex items-center gap-3 border-b border-[#1e293b] p-4">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#06b6d4]/15">
+              <Bot className="h-5 w-5 text-[#06b6d4]" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[#e2e8f0]">DSH 金融 Agent</h3>
+              <p className="text-xs text-[#475569]">15 plugins · 37 tools · Online</p>
+            </div>
+          </div>
+
+          {/* Messages */}
+          <div className="h-[400px] overflow-y-auto p-4">
+            <div className="space-y-4">
+              {messages.map((msg, i) => (
+                <div key={i} className={`flex gap-2 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
+                  <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                    msg.role === "user"
+                      ? "bg-[#06b6d4]/15"
+                      : "bg-[#10b981]/15"
+                  }`}>
+                    {msg.role === "user" ? (
+                      <User className="h-3.5 w-3.5 text-[#06b6d4]" />
+                    ) : (
+                      <Bot className="h-3.5 w-3.5 text-[#10b981]" />
+                    )}
+                  </div>
+                  <div className={`max-w-[85%] rounded-xl px-3.5 py-2.5 ${
+                    msg.role === "user"
+                      ? "bg-[#06b6d4]/10 text-[#e2e8f0]"
+                      : "bg-[#12121a] text-[#e2e8f0]"
+                  }`}>
+                    {msg.tool && (
+                      <div className="mb-2 flex items-center gap-1.5">
+                        <span className="rounded bg-[#06b6d4]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#06b6d4]">
+                          {msg.tool}
+                        </span>
+                      </div>
+                    )}
+                    <div className="whitespace-pre-wrap text-xs leading-relaxed">
+                      {msg.content}
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {isTyping && (
+                <div className="flex gap-2">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#10b981]/15">
+                    <Bot className="h-3.5 w-3.5 text-[#10b981]" />
+                  </div>
+                  <div className="rounded-xl bg-[#12121a] px-3.5 py-2.5">
+                    <div className="flex gap-1">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#475569]" style={{ animationDelay: "0ms" }} />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#475569]" style={{ animationDelay: "150ms" }} />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#475569]" style={{ animationDelay: "300ms" }} />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Quick questions */}
+          {messages.length <= 1 && (
+            <div className="border-t border-[#1e293b] px-4 py-3">
+              <p className="mb-2 text-[10px] text-[#475569]">快捷提问</p>
+              <div className="flex flex-wrap gap-1.5">
+                {quickQuestions.map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => handleSend(q)}
+                    className="rounded-md border border-[#1e293b] bg-[#12121a] px-2 py-1 text-[11px] text-[#94a3b8] transition-colors hover:border-[#334155] hover:text-[#e2e8f0]"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Input */}
+          <div className="border-t border-[#1e293b] p-3">
+            <div className="flex items-center gap-2 rounded-xl border border-[#1e293b] bg-[#12121a] px-3 py-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                placeholder="输入你的问题..."
+                className="flex-1 bg-transparent text-xs text-[#e2e8f0] placeholder:text-[#475569] focus:outline-none"
+              />
+              <button
+                onClick={() => handleSend()}
+                disabled={!input.trim()}
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#06b6d4] text-white transition-colors hover:bg-[#0891b2] disabled:opacity-30"
+              >
+                <Send className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -665,6 +995,9 @@ plugins:
           onClose={() => setSelectedPlugin(null)}
         />
       )}
+
+      {/* Chat Demo */}
+      <ChatDemo />
     </div>
   );
 }
