@@ -1,0 +1,63 @@
+# DSH Finance Plugin Suite - Patch Configuration
+# Load all financial plugins into DSH
+
+- insert:
+    # 1. 金融数据查询
+    - id: dsh-tool-market-data
+      name: './plugins/dsh-tool-market-data'
+
+    # 2. 财报/合同解析
+    - id: dsh-skill-financial-report
+      name: './plugins/dsh-skill-financial-report'
+
+    # 3. 风控规则引擎
+    - id: dsh-plugin-risk-engine
+      name: './plugins/dsh-plugin-risk-engine'
+
+    # 4. 量化技术指标
+    - id: dsh-tool-quant-indicators
+      name: './plugins/dsh-tool-quant-indicators'
+
+    # 5. 市场舆情监控
+    - id: dsh-tool-market-sentiment
+      name: './plugins/dsh-tool-market-sentiment'
+
+    # 6. KYC/合规筛查
+    - id: dsh-tool-kyc-compliance
+      name: './plugins/dsh-tool-kyc-compliance'
+
+    # 7. 投资组合分析
+    - id: dsh-tool-portfolio
+      name: './plugins/dsh-tool-portfolio'
+
+    # 8. 外汇汇率
+    - id: dsh-tool-forex
+      name: './plugins/dsh-tool-forex'
+
+    # 9. 加密货币
+    - id: dsh-tool-crypto
+      name: './plugins/dsh-tool-crypto'
+
+    # 10. 信用评分
+    - id: dsh-tool-credit-scoring
+      name: './plugins/dsh-tool-credit-scoring'
+
+    # 11. ESG 评级
+    - id: dsh-tool-esg
+      name: './plugins/dsh-tool-esg'
+
+    # 12. 尽职调查
+    - id: dsh-skill-due-diligence
+      name: './plugins/dsh-skill-due-diligence'
+
+    # 13. 基金分析
+    - id: dsh-tool-fund-analysis
+      name: './plugins/dsh-tool-fund-analysis'
+
+    # 14. 监管政策
+    - id: dsh-tool-regulatory
+      name: './plugins/dsh-tool-regulatory'
+
+    # 15. 税务计算
+    - id: dsh-tool-tax
+      name: './plugins/dsh-tool-tax'
