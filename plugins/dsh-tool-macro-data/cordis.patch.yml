@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-tool-macro-data
+      name: ./src/index.js

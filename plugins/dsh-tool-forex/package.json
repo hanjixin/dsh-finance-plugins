@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-forex",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DSH 外汇汇率插件 - 欧洲央行/收费数据源",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -17,5 +17,11 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
-  }
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "package.json",
+    "README.md"
+  ]
 }

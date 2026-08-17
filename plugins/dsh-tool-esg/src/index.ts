@@ -62,7 +62,7 @@ function getRating(score: number): string {
 function getESGRating(symbol: string): Record<string, unknown> {
   const data = ESG_DB[symbol];
   if (!data) return { error: `未找到 ${symbol} 的 ESG 数据`, available: Object.keys(ESG_DB) };
-  return data;
+  return data as unknown as Record<string, unknown>;
 }
 
 function compareESG(symbols: string[]): Record<string, unknown> {

@@ -107,7 +107,7 @@ function searchPolicies(query: Record<string, unknown>): Record<string, unknown>
 function getPolicyDetail(id: string): Record<string, unknown> {
   const policy = POLICY_DB.find(p => p.id === id);
   if (!policy) return { error: `未找到政策 ${id}`, available_ids: POLICY_DB.map(p => p.id) };
-  return policy;
+  return policy as unknown as Record<string, unknown>;
 }
 
 export function apply(ctx: Context) {

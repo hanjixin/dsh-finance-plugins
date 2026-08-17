@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-tool-fund-data
+      name: ./src/index.js

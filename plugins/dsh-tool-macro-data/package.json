@@ -1,9 +1,8 @@
 {
   "name": "@hanjixin/dsh-tool-macro-data",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DSH 宏观经济数据插件 - 世界银行",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "src/index.js",
   "type": "module",
   "keywords": [
     "dsh",
@@ -17,5 +16,11 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
-  }
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "package.json",
+    "README.md"
+  ]
 }

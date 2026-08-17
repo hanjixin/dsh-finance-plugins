@@ -163,3 +163,6 @@ Desktop.ini
 # Misc
 .coze-logs
 .codegraph/
+plugins/*/dist/
+plugins/*/node_modules/
+plugins/*/pnpm-lock.yaml

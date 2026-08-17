@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-skill-financial-report",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DSH 财报/合同解析技能插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -17,5 +17,11 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
-  }
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "package.json",
+    "README.md"
+  ]
 }

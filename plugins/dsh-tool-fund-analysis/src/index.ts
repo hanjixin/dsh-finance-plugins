@@ -83,7 +83,7 @@ const FUND_DB: Record<string, FundData> = {
 function getFundInfo(code: string): Record<string, unknown> {
   const fund = FUND_DB[code];
   if (!fund) return { error: `未找到基金 ${code}`, available: Object.keys(FUND_DB) };
-  return fund;
+  return fund as unknown as Record<string, unknown>;
 }
 
 function compareFunds(codes: string[]): Record<string, unknown> {

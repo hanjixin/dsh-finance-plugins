@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-tool-datasource-config
+      name: ./src/index.js
