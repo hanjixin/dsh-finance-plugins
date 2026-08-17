@@ -1,9 +1,20 @@
 {
-  "name": "dsh-tool-fund-data",
+  "name": "@hanjixin/dsh-tool-fund-data",
   "version": "1.0.0",
-  "description": "基金净值数据工具",
-  "main": "src/index.js",
+  "description": "DSH 基金净值数据插件 - 天天基金",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-fund-data"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
   }

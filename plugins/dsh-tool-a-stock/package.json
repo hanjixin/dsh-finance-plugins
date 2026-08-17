@@ -1,9 +1,20 @@
 {
-  "name": "dsh-tool-a-stock",
+  "name": "@hanjixin/dsh-tool-a-stock",
   "version": "1.0.0",
-  "description": "A股实时行情数据工具",
-  "main": "src/index.js",
+  "description": "DSH A股行情数据插件 - 腾讯财经/Tushare",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-a-stock"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
   }

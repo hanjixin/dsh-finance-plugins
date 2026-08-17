@@ -1,9 +1,20 @@
 {
-  "name": "dsh-tool-macro-data",
+  "name": "@hanjixin/dsh-tool-macro-data",
   "version": "1.0.0",
-  "description": "宏观经济数据工具（世界银行）",
-  "main": "src/index.js",
+  "description": "DSH 宏观经济数据插件 - 世界银行",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-macro-data"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
   }

@@ -1,15 +1,21 @@
 {
-  "name": "dsh-tool-quant-indicators",
-  "version": "0.1.0",
-  "description": "DSH 量化技术指标插件 - MA/MACD/RSI/BOLL 等技术指标计算",
+  "name": "@hanjixin/dsh-tool-quant-indicators",
+  "version": "1.0.0",
+  "description": "DSH 量化技术指标插件 - MACD/RSI/布林带",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "build": "tsc"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-quant-indicators"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=0.1.0"
-  },
-  "keywords": ["dsh-plugin", "finance", "quantitative", "technical-analysis", "indicators"],
-  "license": "MIT"
+    "@deepseek-ai/cordis": "*"
+  }
 }

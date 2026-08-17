@@ -1,11 +1,21 @@
 {
-  "name": "dsh-tool-fund-analysis",
-  "version": "0.1.0",
-  "description": "DSH 基金分析插件 - 基金净值、持仓、基金经理、业绩归因",
+  "name": "@hanjixin/dsh-tool-fund-analysis",
+  "version": "1.0.0",
+  "description": "DSH 基金分析插件",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": { "build": "tsc" },
-  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
-  "keywords": ["dsh-plugin", "finance", "fund", "mutual-fund", "asset-management"],
-  "license": "MIT"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-fund-analysis"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
 }

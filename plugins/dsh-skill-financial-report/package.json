@@ -1,15 +1,21 @@
 {
-  "name": "dsh-skill-financial-report",
-  "version": "0.1.0",
-  "description": "DSH 财报/合同文档解析 Skill 插件 - 自动提取关键财务指标和条款",
+  "name": "@hanjixin/dsh-skill-financial-report",
+  "version": "1.0.0",
+  "description": "DSH 财报/合同解析技能插件",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "build": "tsc"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-skill-financial-report"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=0.1.0"
-  },
-  "keywords": ["dsh-plugin", "finance", "financial-report", "document-analysis"],
-  "license": "MIT"
+    "@deepseek-ai/cordis": "*"
+  }
 }

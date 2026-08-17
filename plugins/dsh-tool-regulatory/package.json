@@ -1,11 +1,21 @@
 {
-  "name": "dsh-tool-regulatory",
-  "version": "0.1.0",
-  "description": "DSH 监管政策追踪插件 - 金融监管政策查询、解读与影响分析",
+  "name": "@hanjixin/dsh-tool-regulatory",
+  "version": "1.0.0",
+  "description": "DSH 监管政策追踪插件",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": { "build": "tsc" },
-  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
-  "keywords": ["dsh-plugin", "finance", "regulatory", "compliance", "policy"],
-  "license": "MIT"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-regulatory"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
 }

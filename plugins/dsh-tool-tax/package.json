@@ -1,11 +1,21 @@
 {
-  "name": "dsh-tool-tax",
-  "version": "0.1.0",
-  "description": "DSH 税务计算与筹划插件 - 个税计算、企业所得税、税务筹划建议",
+  "name": "@hanjixin/dsh-tool-tax",
+  "version": "1.0.0",
+  "description": "DSH 税务计算与筹划插件",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": { "build": "tsc" },
-  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
-  "keywords": ["dsh-plugin", "finance", "tax", "income-tax", "tax-planning"],
-  "license": "MIT"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-tax"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
 }

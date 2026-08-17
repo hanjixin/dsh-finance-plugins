@@ -220,19 +220,20 @@ function PluginDetail({
           </div>
         </div>
 
-        {/* Download button */}
+        {/* Action buttons */}
         <div className="mt-4 flex gap-3">
           <a
-            href={`/api/download/${plugin.id}`}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#1e293b] bg-[#12121a] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] transition-all hover:border-cyan-500/50 hover:bg-[#1a1a2e]"
+            href={`https://www.npmjs.com/package/${plugin.packageName}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-cyan-500/10 px-4 py-2.5 text-sm font-medium text-cyan-400 transition-all hover:bg-cyan-500/20"
           >
-            <Download className="h-4 w-4" />
-            下载插件包
+            <Package className="h-4 w-4" />
+            npm
           </a>
           <a
             href={`/api/download/${plugin.id}`}
-            download
-            className="flex items-center justify-center gap-2 rounded-lg bg-cyan-500/10 px-4 py-2.5 text-sm font-medium text-cyan-400 transition-all hover:bg-cyan-500/20"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#1e293b] bg-[#12121a] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] transition-all hover:border-cyan-500/50 hover:bg-[#1a1a2e]"
           >
             <Download className="h-4 w-4" />
             下载源码
@@ -1000,13 +1001,13 @@ export default function Home() {
                 </span>
               </div>
               <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
-                <div className="text-[#475569]"># 复制插件到 DSH 配置目录</div>
-                <div>$ cp -r ./plugins/* ~/.dsh/profiles/web/plugins/</div>
-                <div className="mt-2 text-[#475569]"># 或逐个安装</div>
-                <div>$ dsh plugin install dsh-tool-market-data</div>
-                <div>$ dsh plugin install dsh-tool-a-stock</div>
-                <div>$ dsh plugin install dsh-tool-forex</div>
-                <div>$ dsh plugin install dsh-plugin-risk-engine</div>
+                <div className="text-[#475569]"># 进入 DSH 配置目录</div>
+                <div>$ cd ~/.dsh/profiles/web</div>
+                <div className="mt-2 text-[#475569]"># 从 npm 安装金融插件</div>
+                <div>$ pnpm add @hanjixin/dsh-tool-market-data -w</div>
+                <div>$ pnpm add @hanjixin/dsh-tool-a-stock -w</div>
+                <div>$ pnpm add @hanjixin/dsh-tool-forex -w</div>
+                <div>$ pnpm add @hanjixin/dsh-plugin-risk-engine -w</div>
                 <div className="text-[#475569]"># ... 按需安装更多插件</div>
               </div>
             </div>
@@ -1026,19 +1027,19 @@ export default function Home() {
                   <code>{`# ~/.dsh/profiles/web/cordis.patch.yml
 - insert:
     - id: dsh-tool-market-data
-      name: ./plugins/dsh-tool-market-data/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-market-data/src/index.js
     - id: dsh-tool-a-stock
-      name: ./plugins/dsh-tool-a-stock/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-a-stock/src/index.js
     - id: dsh-tool-forex
-      name: ./plugins/dsh-tool-forex/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-forex/src/index.js
     - id: dsh-plugin-risk-engine
-      name: ./plugins/dsh-plugin-risk-engine/src/index.js
+      name: ./node_modules/@hanjixin/dsh-plugin-risk-engine/src/index.js
     - id: dsh-tool-quant-indicators
-      name: ./plugins/dsh-tool-quant-indicators/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-quant-indicators/src/index.js
     - id: dsh-tool-portfolio
-      name: ./plugins/dsh-tool-portfolio/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-portfolio/src/index.js
     - id: dsh-tool-datasource-config
-      name: ./plugins/dsh-tool-datasource-config/src/index.js
+      name: ./node_modules/@hanjixin/dsh-tool-datasource-config/src/index.js
     # ... 更多插件`}</code>
                 </pre>
               </div>

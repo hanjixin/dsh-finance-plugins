@@ -12,27 +12,27 @@ DSH 金融插件套件 - 为 [DeepSeek Harness (DSH)](https://github.com/deepsee
 
 ## 插件列表
 
-| 插件 | 功能 | 数据源 |
-|------|------|--------|
-| `dsh-tool-market-data` | 美股实时行情 | 新浪财经 |
-| `dsh-tool-a-stock` | A股实时行情 | 腾讯财经 |
-| `dsh-tool-forex` | 外汇汇率查询与换算 | 欧洲央行 (Frankfurter) |
-| `dsh-tool-quant-indicators` | 量化技术指标 (MA/RSI/MACD) | 本地计算 |
-| `dsh-plugin-risk-engine` | 风控规则引擎 | 本地规则 |
-| `dsh-tool-portfolio` | 投资组合分析 | 本地计算 |
-| `dsh-tool-crypto` | 加密货币行情 | CoinGecko |
-| `dsh-tool-credit-scoring` | 信用评分模型 | 模拟数据 |
-| `dsh-tool-esg` | ESG 评级分析 | 模拟数据 |
-| `dsh-skill-financial-report` | 财报/合同解析 | 模拟数据 |
-| `dsh-tool-market-sentiment` | 市场舆情监控 | 模拟数据 |
-| `dsh-tool-kyc-compliance` | KYC/合规筛查 | 模拟数据 |
-| `dsh-skill-due-diligence` | 尽职调查报告 | 模拟数据 |
-| `dsh-tool-fund-analysis` | 基金分析 | 模拟数据 |
-| `dsh-tool-fund-data` | 基金净值数据 | 天天基金 |
-| `dsh-tool-macro-data` | 宏观经济数据 | 世界银行 |
-| `dsh-tool-regulatory` | 监管政策追踪 | 模拟数据 |
-| `dsh-tool-tax` | 税务计算与筹划 | 本地计算 |
-| `dsh-tool-datasource-config` | 数据源配置管理 | - |
+| 插件 | npm 包名 | 功能 | 数据源 |
+|------|----------|------|--------|
+| Market Data | [`@hanjixin/dsh-tool-market-data`](https://www.npmjs.com/package/@hanjixin/dsh-tool-market-data) | 美股实时行情 | 新浪财经 |
+| A Stock | [`@hanjixin/dsh-tool-a-stock`](https://www.npmjs.com/package/@hanjixin/dsh-tool-a-stock) | A股实时行情 | 腾讯财经 |
+| Forex | [`@hanjixin/dsh-tool-forex`](https://www.npmjs.com/package/@hanjixin/dsh-tool-forex) | 外汇汇率查询与换算 | 欧洲央行 (Frankfurter) |
+| Quant Indicators | [`@hanjixin/dsh-tool-quant-indicators`](https://www.npmjs.com/package/@hanjixin/dsh-tool-quant-indicators) | 量化技术指标 (MA/RSI/MACD) | 本地计算 |
+| Risk Engine | [`@hanjixin/dsh-plugin-risk-engine`](https://www.npmjs.com/package/@hanjixin/dsh-plugin-risk-engine) | 风控规则引擎 | 本地规则 |
+| Portfolio | [`@hanjixin/dsh-tool-portfolio`](https://www.npmjs.com/package/@hanjixin/dsh-tool-portfolio) | 投资组合分析 | 本地计算 |
+| Crypto | [`@hanjixin/dsh-tool-crypto`](https://www.npmjs.com/package/@hanjixin/dsh-tool-crypto) | 加密货币行情 | CoinGecko |
+| Credit Scoring | [`@hanjixin/dsh-tool-credit-scoring`](https://www.npmjs.com/package/@hanjixin/dsh-tool-credit-scoring) | 信用评分模型 | 模拟数据 |
+| ESG | [`@hanjixin/dsh-tool-esg`](https://www.npmjs.com/package/@hanjixin/dsh-tool-esg) | ESG 评级分析 | 模拟数据 |
+| Financial Report | [`@hanjixin/dsh-skill-financial-report`](https://www.npmjs.com/package/@hanjixin/dsh-skill-financial-report) | 财报/合同解析 | 模拟数据 |
+| Market Sentiment | [`@hanjixin/dsh-tool-market-sentiment`](https://www.npmjs.com/package/@hanjixin/dsh-tool-market-sentiment) | 市场舆情监控 | 模拟数据 |
+| KYC Compliance | [`@hanjixin/dsh-tool-kyc-compliance`](https://www.npmjs.com/package/@hanjixin/dsh-tool-kyc-compliance) | KYC/合规筛查 | 模拟数据 |
+| Due Diligence | [`@hanjixin/dsh-skill-due-diligence`](https://www.npmjs.com/package/@hanjixin/dsh-skill-due-diligence) | 尽职调查报告 | 模拟数据 |
+| Fund Analysis | [`@hanjixin/dsh-tool-fund-analysis`](https://www.npmjs.com/package/@hanjixin/dsh-tool-fund-analysis) | 基金分析 | 模拟数据 |
+| Fund Data | [`@hanjixin/dsh-tool-fund-data`](https://www.npmjs.com/package/@hanjixin/dsh-tool-fund-data) | 基金净值数据 | 天天基金 |
+| Macro Data | [`@hanjixin/dsh-tool-macro-data`](https://www.npmjs.com/package/@hanjixin/dsh-tool-macro-data) | 宏观经济数据 | 世界银行 |
+| Regulatory | [`@hanjixin/dsh-tool-regulatory`](https://www.npmjs.com/package/@hanjixin/dsh-tool-regulatory) | 监管政策追踪 | 模拟数据 |
+| Tax | [`@hanjixin/dsh-tool-tax`](https://www.npmjs.com/package/@hanjixin/dsh-tool-tax) | 税务计算与筹划 | 本地计算 |
+| Datasource Config | [`@hanjixin/dsh-tool-datasource-config`](https://www.npmjs.com/package/@hanjixin/dsh-tool-datasource-config) | 数据源配置管理 | - |
 
 ## 快速开始
 
@@ -74,8 +74,13 @@ pnpm add dshmarket -w
 ### 5. 安装金融插件
 
 ```bash
-# 复制插件到 DSH 插件目录
-cp -r /path/to/dsh-finance-plugins/plugins/* ~/.dsh/profiles/web/plugins/
+cd ~/.dsh/profiles/web
+
+# 安装全部金融插件
+pnpm add @hanjixin/dsh-tool-market-data @hanjixin/dsh-tool-a-stock @hanjixin/dsh-tool-forex @hanjixin/dsh-tool-quant-indicators @hanjixin/dsh-plugin-risk-engine @hanjixin/dsh-tool-portfolio @hanjixin/dsh-tool-crypto @hanjixin/dsh-tool-credit-scoring @hanjixin/dsh-tool-esg @hanjixin/dsh-skill-financial-report @hanjixin/dsh-tool-market-sentiment @hanjixin/dsh-tool-kyc-compliance @hanjixin/dsh-skill-due-diligence @hanjixin/dsh-tool-fund-analysis @hanjixin/dsh-tool-fund-data @hanjixin/dsh-tool-macro-data @hanjixin/dsh-tool-regulatory @hanjixin/dsh-tool-tax @hanjixin/dsh-tool-datasource-config -w
+
+# 或按需安装单个插件
+pnpm add @hanjixin/dsh-tool-market-data -w
 ```
 
 ### 6. 配置 cordis.patch.yml

@@ -1,11 +1,21 @@
 {
-  "name": "dsh-tool-forex",
-  "version": "0.1.0",
-  "description": "DSH 外汇汇率查询与换算插件 - 实时汇率、历史走势、货币换算",
+  "name": "@hanjixin/dsh-tool-forex",
+  "version": "1.0.0",
+  "description": "DSH 外汇汇率插件 - 欧洲央行/收费数据源",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": { "build": "tsc" },
-  "peerDependencies": { "@deepseek-ai/cordis": ">=0.1.0" },
-  "keywords": ["dsh-plugin", "finance", "forex", "exchange-rate", "currency"],
-  "license": "MIT"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-forex"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
 }

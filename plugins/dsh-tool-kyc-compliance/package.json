@@ -1,15 +1,21 @@
 {
-  "name": "dsh-tool-kyc-compliance",
-  "version": "0.1.0",
-  "description": "DSH KYC/合规筛查插件 - 身份核验、制裁名单匹配、受益所有人识别",
+  "name": "@hanjixin/dsh-tool-kyc-compliance",
+  "version": "1.0.0",
+  "description": "DSH KYC/合规筛查插件",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "build": "tsc"
+  "keywords": [
+    "dsh",
+    "finance",
+    "dsh-tool-kyc-compliance"
+  ],
+  "author": "hanjixin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=0.1.0"
-  },
-  "keywords": ["dsh-plugin", "finance", "kyc", "aml", "compliance", "sanctions"],
-  "license": "MIT"
+    "@deepseek-ai/cordis": "*"
+  }
 }
