@@ -6,6 +6,10 @@ DSH 金融插件套件 - 为 [DeepSeek Harness (DSH)](https://github.com/deepsee
 
 本项目包含 **19 个金融插件**，覆盖股票行情、外汇汇率、风控评估、量化指标、加密货币、信用评分、ESG 分析、基金数据、宏观经济等多个金融场景。同时提供 **DSH Market** 展示前端，方便浏览和下载插件。
 
+### 在线演示
+
+🌐 **DSH Market**: https://7z47dqxz34.coze.site/
+
 ## 插件列表
 
 | 插件 | 功能 | 数据源 |

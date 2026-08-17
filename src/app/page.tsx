@@ -34,6 +34,7 @@ import {
   User,
   Settings,
   Download,
+  ExternalLink,
 
 } from "lucide-react";
 
@@ -748,9 +749,15 @@ export default function Home() {
               >
                 快速开始
               </a>
-              <span className="flex items-center gap-1 text-xs text-[#94a3b8]">
-                在 DSH 对话中配置数据源
-              </span>
+              <a
+                href="https://7z47dqxz34.coze.site/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 rounded-md bg-[#06b6d4]/10 px-2 py-1 text-xs text-[#06b6d4] transition-colors hover:bg-[#06b6d4]/20"
+              >
+                <ExternalLink className="h-3 w-3" />
+                在线演示
+              </a>
             </div>
           </div>
         </header>
