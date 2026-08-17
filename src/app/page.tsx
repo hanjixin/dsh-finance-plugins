@@ -32,6 +32,7 @@ import {
   Send,
   Bot,
   User,
+  Settings,
 
 } from "lucide-react";
 
@@ -1057,6 +1058,42 @@ export default function Home() {
                 <div>&gt; 查一下苹果公司(AAPL)的股票价格</div>
                 <div>&gt; 把 1000 美元换算成人民币</div>
                 <div>&gt; 查一下贵州茅台(600519)的股价</div>
+              </div>
+            </div>
+
+            {/* Web UI Settings Guide */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <Settings className="h-4 w-4 text-[#f59e0b]" />
+                <span className="text-sm font-medium text-[#e2e8f0]">
+                  DSH Web UI 设置界面
+                </span>
+              </div>
+              <p className="mb-3 text-xs text-[#94a3b8]">
+                启动 DSH Web UI 后，可以通过设置界面管理插件和配置：
+              </p>
+              <div className="space-y-3">
+                <div className="rounded-lg bg-[#0a0a0f] p-3">
+                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → 模型</div>
+                  <div className="text-xs text-[#94a3b8]">配置 DeepSeek API Key、选择模型、调整参数</div>
+                </div>
+                <div className="rounded-lg bg-[#0a0a0f] p-3">
+                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → 插件</div>
+                  <div className="text-xs text-[#94a3b8]">查看已安装插件、启用/禁用插件、配置插件参数</div>
+                </div>
+                <div className="rounded-lg bg-[#0a0a0f] p-3">
+                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → 插件市场</div>
+                  <div className="text-xs text-[#94a3b8]">浏览和安装社区插件（需先安装 dshmarket 插件）</div>
+                </div>
+                <div className="rounded-lg bg-[#0a0a0f] p-3">
+                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → Agent 预设</div>
+                  <div className="text-xs text-[#94a3b8]">配置 Agent 行为、系统提示词、工具权限</div>
+                </div>
+              </div>
+              <div className="mt-3 rounded-lg border border-[#f59e0b]/20 bg-[#f59e0b]/5 p-3">
+                <div className="text-xs text-[#f59e0b]">
+                  💡 提示：金融插件的数据源配置可以通过对话完成，例如：&quot;配置 Tushare，token 是 xxx&quot;
+                </div>
               </div>
             </div>
 
