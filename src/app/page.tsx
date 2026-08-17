@@ -870,6 +870,19 @@ export default function Home() {
             快速开始
           </h2>
 
+          {/* Environment Requirements */}
+          <div className="mb-6 rounded-xl border border-[#f59e0b]/30 bg-[#f59e0b]/5 p-4">
+            <div className="mb-2 flex items-center gap-2">
+              <Zap className="h-4 w-4 text-[#f59e0b]" />
+              <span className="text-sm font-medium text-[#f59e0b]">环境要求</span>
+            </div>
+            <ul className="space-y-1 text-xs text-[#94a3b8]">
+              <li>• Node.js &gt;= 22.16.0（推荐 24.x）</li>
+              <li>• 操作系统：macOS / Linux / Windows (WSL)</li>
+              <li>• DeepSeek API Key（<a href="https://platform.deepseek.com" target="_blank" rel="noopener noreferrer" className="text-[#06b6d4] hover:underline">获取地址</a>）</li>
+            </ul>
+          </div>
+
           <div className="space-y-4">
             {/* Step 1 */}
             <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
@@ -881,8 +894,11 @@ export default function Home() {
                   安装 DSH
                 </span>
               </div>
-              <div className="rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
-                $ npx @deepseek-ai/dsh web
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 全局安装 DSH</div>
+                <div>$ npm install -g @deepseek-ai/dsh</div>
+                <div className="mt-2 text-[#475569]"># 或直接使用 npx 运行</div>
+                <div>$ npx @deepseek-ai/dsh --version</div>
               </div>
             </div>
 
@@ -893,14 +909,15 @@ export default function Home() {
                   2
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
-                  安装金融插件
+                  配置 DeepSeek API Key
                 </span>
               </div>
-              <div className="space-y-1.5 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
-                <div>$ dsh plugin install dsh-tool-market-data</div>
-                <div>$ dsh plugin install dsh-plugin-risk-engine</div>
-                <div>$ dsh plugin install dsh-tool-quant-indicators</div>
-                <div className="text-[#475569]"># ... 按需安装更多插件</div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 方式一：环境变量</div>
+                <div>$ export DEEPSEEK_API_KEY=&quot;sk-your-api-key&quot;</div>
+                <div className="mt-2 text-[#475569]"># 方式二：写入配置文件</div>
+                <div>$ mkdir -p ~/.dsh</div>
+                <div>$ echo &apos;DEEPSEEK_API_KEY=sk-your-api-key&apos; &gt; ~/.dsh/.env</div>
               </div>
             </div>
 
@@ -911,29 +928,114 @@ export default function Home() {
                   3
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
+                  启动 DSH Web UI
+                </span>
+              </div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 启动 DSH Web 界面</div>
+                <div>$ dsh web</div>
+                <div className="mt-2 text-[#475569]"># 或指定端口</div>
+                <div>$ dsh web --port 8080</div>
+                <div className="mt-2 text-[#475569]"># 访问 http://127.0.0.1:8080</div>
+              </div>
+            </div>
+
+            {/* Step 4 */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
+                  4
+                </span>
+                <span className="text-sm font-medium text-[#e2e8f0]">
+                  安装金融插件
+                </span>
+              </div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 复制插件到 DSH 配置目录</div>
+                <div>$ cp -r ./plugins/* ~/.dsh/profiles/web/plugins/</div>
+                <div className="mt-2 text-[#475569]"># 或逐个安装</div>
+                <div>$ dsh plugin install dsh-tool-market-data</div>
+                <div>$ dsh plugin install dsh-tool-a-stock</div>
+                <div>$ dsh plugin install dsh-tool-forex</div>
+                <div>$ dsh plugin install dsh-plugin-risk-engine</div>
+                <div className="text-[#475569]"># ... 按需安装更多插件</div>
+              </div>
+            </div>
+
+            {/* Step 5 */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
+                  5
+                </span>
+                <span className="text-sm font-medium text-[#e2e8f0]">
                   配置 cordis.patch.yml
                 </span>
               </div>
               <div className="rounded-lg bg-[#0a0a0f] p-3">
                 <pre className="font-mono text-xs leading-relaxed text-[#94a3b8]">
-                  <code>{`# $DSH_HOME/cordis.patch.yml
-plugins:
-  - insert:
-      - id: market-data
-        name: dsh-tool-market-data
-      - id: risk-engine
-        name: dsh-plugin-risk-engine
-      - id: quant-indicators
-        name: dsh-tool-quant-indicators
-      - id: financial-report
-        name: dsh-skill-financial-report
-      - id: market-sentiment
-        name: dsh-tool-market-sentiment
-      - id: kyc-compliance
-        name: dsh-tool-kyc-compliance
-      - id: portfolio
-        name: dsh-tool-portfolio`}</code>
+                  <code>{`# ~/.dsh/profiles/web/cordis.patch.yml
+- insert:
+    - id: dsh-tool-market-data
+      name: ./plugins/dsh-tool-market-data/src/index.js
+    - id: dsh-tool-a-stock
+      name: ./plugins/dsh-tool-a-stock/src/index.js
+    - id: dsh-tool-forex
+      name: ./plugins/dsh-tool-forex/src/index.js
+    - id: dsh-plugin-risk-engine
+      name: ./plugins/dsh-plugin-risk-engine/src/index.js
+    - id: dsh-tool-quant-indicators
+      name: ./plugins/dsh-tool-quant-indicators/src/index.js
+    - id: dsh-tool-portfolio
+      name: ./plugins/dsh-tool-portfolio/src/index.js
+    - id: dsh-tool-datasource-config
+      name: ./plugins/dsh-tool-datasource-config/src/index.js
+    # ... 更多插件`}</code>
                 </pre>
+              </div>
+            </div>
+
+            {/* Step 6 */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
+                  6
+                </span>
+                <span className="text-sm font-medium text-[#e2e8f0]">
+                  配置数据源（可选）
+                </span>
+              </div>
+              <div className="mb-3 text-xs text-[#94a3b8]">
+                配置收费数据源可获取更精准的金融数据。支持 Tushare、Wind、东方财富 Choice、聚宽等。
+              </div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 通过 DSH 对话配置</div>
+                <div>&gt; 帮我配置 Tushare，token 是 your-tushare-token</div>
+                <div className="mt-2 text-[#475569]"># 查看已配置的数据源</div>
+                <div>&gt; 查看我配置了哪些数据源</div>
+              </div>
+              <div className="mt-3 text-xs text-[#475569]">
+                💡 数据源优先级：收费数据源（Tushare等）&gt; 免费数据源（新浪/腾讯/世界银行）
+              </div>
+            </div>
+
+            {/* Step 7 */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
+                  7
+                </span>
+                <span className="text-sm font-medium text-[#e2e8f0]">
+                  验证安装
+                </span>
+              </div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 检查插件是否加载</div>
+                <div>$ dsh --profile web --dump-config | grep dsh-tool</div>
+                <div className="mt-2 text-[#475569]"># 在 DSH Web UI 中测试</div>
+                <div>&gt; 查一下苹果公司(AAPL)的股票价格</div>
+                <div>&gt; 把 1000 美元换算成人民币</div>
+                <div>&gt; 查一下贵州茅台(600519)的股价</div>
               </div>
             </div>
 
