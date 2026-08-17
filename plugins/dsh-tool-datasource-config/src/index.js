@@ -1,27 +1,53 @@
 import { defineTool } from '@deepseek-ai/dsh-tools';
-import fs from 'fs';
-import path from 'path';
+import z from '@deepseek-ai/schemastery';
 
 const name = 'dsh-tool-datasource-config';
-const inject = ['tools'];
+const inject = ['tools', 'settings'];
 
-const CONFIG_FILE = path.join(process.env.COZE_WORKSPACE_PATH || '/workspace/projects', '.datasource-config.json');
-
-function loadConfig() {
-  try {
-    if (fs.existsSync(CONFIG_FILE)) {
-      return JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-    }
-  } catch (e) {}
-  return {};
-}
-
-function saveConfig(config) {
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
-}
+// Settings schema for datasource configuration
+const settingsSchema = z.object({
+  tushare: z.object({
+    enabled: z.boolean().default(false).description('启用 Tushare Pro 数据源'),
+    token: z.string().role('secret').description('Tushare API Token'),
+  }).description('Tushare Pro 配置'),
+  wind: z.object({
+    enabled: z.boolean().default(false).description('启用 Wind 万得数据源'),
+    account: z.string().description('Wind 账号'),
+    password: z.string().role('secret').description('Wind 密码'),
+  }).description('Wind 万得配置'),
+  eastmoney: z.object({
+    enabled: z.boolean().default(false).description('启用东方财富 Choice 数据源'),
+    token: z.string().role('secret').description('Choice API Token'),
+  }).description('东方财富 Choice 配置'),
+  joinquant: z.object({
+    enabled: z.boolean().default(false).description('启用聚宽数据源'),
+    token: z.string().role('secret').description('聚宽 API Token'),
+  }).description('聚宽 JoinQuant 配置'),
+}).description('金融数据源配置');
 
 function apply(ctx) {
-  // Tool 1: 配置数据源
+  // Register settings section
+  let settingsScope = null;
+  ctx.inject(['settings'], (sctx) => {
+    settingsScope = sctx.settings.register('finance-datasource', settingsSchema, {
+      base: {
+        tushare: { enabled: false, token: '' },
+        wind: { enabled: false, account: '', password: '' },
+        eastmoney: { enabled: false, token: '' },
+        joinquant: { enabled: false, token: '' },
+      }
+    });
+  });
+
+  function getSettings() {
+    return settingsScope?.get() || {};
+  }
+
+  function setSettings(value) {
+    settingsScope?.set(value);
+  }
+
+  // Tool 1: Configure datasource
   ctx.tools.register(defineTool({
     name: 'configure_datasource',
     description: '配置金融数据源的 API Key。支持的数据源：tushare（Tushare Pro）、wind（万得）、eastmoney（东方财富Choice）、joinquant（聚宽）。配置后，金融数据插件会优先使用收费数据源获取更精准的数据。',
@@ -35,20 +61,20 @@ function apply(ctx) {
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
     },
     async execute(args) {
-      const config = loadConfig();
       const source = args.source.toLowerCase();
-      
       const validSources = ['tushare', 'wind', 'eastmoney', 'joinquant'];
+      
       if (!validSources.includes(source)) {
         return { success: false, error: `不支持的数据源: ${source}`, validSources };
       }
       
-      // Save config
-      config[source] = {
+      const settings = getSettings();
+      settings[source] = {
+        ...settings[source],
         token: args.api_key,
         enabled: args.enabled
       };
-      saveConfig(config);
+      setSettings(settings);
       
       const maskedKey = args.api_key.length > 10 
         ? args.api_key.slice(0, 6) + '****' + args.api_key.slice(-4)
@@ -65,7 +91,7 @@ function apply(ctx) {
     },
   }));
 
-  // Tool 2: 查询已配置的数据源
+  // Tool 2: Get datasource config
   ctx.tools.register(defineTool({
     name: 'get_datasource_config',
     description: '查询当前已配置的数据源列表和状态',
@@ -75,7 +101,7 @@ function apply(ctx) {
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
     },
     async execute() {
-      const config = loadConfig();
+      const settings = getSettings();
       const sources = [];
       
       const sourceNames = {
@@ -86,16 +112,17 @@ function apply(ctx) {
       };
       
       for (const [key, label] of Object.entries(sourceNames)) {
-        if (config[key]) {
-          const maskedKey = config[key].token 
-            ? config[key].token.slice(0, 6) + '****' + config[key].token.slice(-4)
+        const config = settings[key];
+        if (config) {
+          const maskedKey = config.token 
+            ? config.token.slice(0, 6) + '****' + config.token.slice(-4)
             : '未配置';
           sources.push({
             source: key,
             name: label,
-            enabled: config[key].enabled,
+            enabled: config.enabled || false,
             apiKey: maskedKey,
-            configured: !!config[key].token
+            configured: !!config.token
           });
         }
       }
@@ -107,12 +134,12 @@ function apply(ctx) {
         enabledCount,
         sources: sources.length > 0 ? sources : '暂无配置',
         priority: enabledCount > 0 ? '收费数据源优先' : '使用免费数据源',
-        note: '配置收费数据源可获取更精准的金融数据'
+        note: '可在 DSH 设置页面 → 插件配置 中查看和修改数据源配置'
       };
     },
   }));
 
-  // Tool 3: 删除数据源配置
+  // Tool 3: Delete datasource config
   ctx.tools.register(defineTool({
     name: 'delete_datasource_config',
     description: '删除指定数据源的配置',
@@ -124,12 +151,12 @@ function apply(ctx) {
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
     },
     async execute(args) {
-      const config = loadConfig();
       const source = args.source.toLowerCase();
+      const settings = getSettings();
       
-      if (config[source]) {
-        delete config[source];
-        saveConfig(config);
+      if (settings[source]) {
+        settings[source] = { enabled: false, token: '' };
+        setSettings(settings);
         return { success: true, message: `数据源 ${source} 配置已删除` };
       }
       
