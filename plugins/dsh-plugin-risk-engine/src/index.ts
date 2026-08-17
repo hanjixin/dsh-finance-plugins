@@ -12,6 +12,7 @@ interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
+  output?: Record<string, unknown>;
 }
 
 interface Context {
@@ -25,6 +26,7 @@ interface Context {
 }
 
 export const name = "dsh-plugin-risk-engine";
+export const inject = ["tools"];
 
 /** 风控规则定义 */
 interface RiskRule {

@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-crypto",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "DSH 加密货币行情插件 - CoinGecko",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

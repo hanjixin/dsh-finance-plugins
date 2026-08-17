@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-quant-indicators",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 量化技术指标插件 - MACD/RSI/布林带",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

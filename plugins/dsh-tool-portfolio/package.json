@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-portfolio",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 投资组合分析插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

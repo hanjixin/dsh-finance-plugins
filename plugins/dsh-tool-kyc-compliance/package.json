@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-kyc-compliance",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH KYC/合规筛查插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

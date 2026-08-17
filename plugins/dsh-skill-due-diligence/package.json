@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-skill-due-diligence",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 尽职调查报告技能插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

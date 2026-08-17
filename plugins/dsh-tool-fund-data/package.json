@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-fund-data",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 基金净值数据插件 - 天天基金",
   "main": "src/index.js",
   "type": "module",

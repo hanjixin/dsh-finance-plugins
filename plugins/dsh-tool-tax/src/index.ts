@@ -7,6 +7,7 @@ interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
+  output?: Record<string, unknown>;
 }
 interface Context {
   tools: { register(tool: ToolDefinition & { handler: (...args: unknown[]) => Promise<unknown> }): void };
@@ -14,6 +15,7 @@ interface Context {
 }
 
 export const name = "dsh-tool-tax";
+export const inject = ["tools"];
 
 // 中国个人所得税税率表（综合所得）
 const TAX_BRACKETS = [

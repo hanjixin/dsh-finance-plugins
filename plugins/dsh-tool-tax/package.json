@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-tax",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 税务计算与筹划插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-esg",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH ESG 评级分析插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

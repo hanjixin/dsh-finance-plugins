@@ -11,6 +11,7 @@ interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
+  output?: Record<string, unknown>;
 }
 
 interface Context {
@@ -24,6 +25,7 @@ interface Context {
 }
 
 export const name = "dsh-tool-quant-indicators";
+export const inject = ["tools"];
 
 /** 计算简单移动平均线 */
 function calculateSMA(data: number[], period: number): (number | null)[] {

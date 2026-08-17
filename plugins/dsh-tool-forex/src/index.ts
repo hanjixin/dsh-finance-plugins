@@ -29,6 +29,7 @@ interface Context {
 }
 
 export const name = "dsh-tool-forex";
+export const inject = ["tools"];
 
 // ============================================
 // Frankfurter API (欧洲央行汇率)
@@ -215,6 +216,7 @@ export function apply(ctx: Context) {
       required: ["base", "symbols"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { base, symbols } = args as { base: string; symbols: string[] };
       ctx.logger.info(`[forex] Fetching rates: ${base} -> ${symbols.join(", ")}`);
@@ -236,6 +238,7 @@ export function apply(ctx: Context) {
       required: ["amount", "from", "to"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { amount, from, to } = args as { amount: number; from: string; to: string };
       ctx.logger.info(`[forex] Converting ${amount} ${from} -> ${to}`);
@@ -256,6 +259,7 @@ export function apply(ctx: Context) {
       required: ["pair"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { pair, days } = args as { pair: string; days?: number };
       const d = Math.min(days || 30, 365);

@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-skill-financial-report",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "DSH 财报/合同解析技能插件",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

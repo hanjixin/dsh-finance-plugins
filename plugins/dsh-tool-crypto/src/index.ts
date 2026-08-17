@@ -29,6 +29,7 @@ interface Context {
 }
 
 export const name = "dsh-tool-crypto";
+export const inject = ["tools"];
 
 // ============================================
 // CoinGecko API
@@ -253,6 +254,7 @@ export function apply(ctx: Context) {
       required: ["symbol"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { symbol } = args as { symbol: string };
       ctx.logger.info(`[crypto] Fetching price: ${symbol}`);
@@ -276,6 +278,7 @@ export function apply(ctx: Context) {
       required: ["symbols"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { symbols } = args as { symbols: string[] };
       ctx.logger.info(`[crypto] Fetching prices: ${symbols.join(", ")}`);
@@ -298,6 +301,7 @@ export function apply(ctx: Context) {
       required: ["query"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { query } = args as { query: string };
       ctx.logger.info(`[crypto] Searching: ${query}`);

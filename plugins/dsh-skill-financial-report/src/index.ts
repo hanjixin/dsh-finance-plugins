@@ -12,6 +12,7 @@ interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
+  output?: Record<string, unknown>;
 }
 
 interface Context {
@@ -25,6 +26,7 @@ interface Context {
 }
 
 export const name = "dsh-skill-financial-report";
+export const inject = ["tools"];
 
 /** 财报解析核心逻辑 */
 interface FinancialMetrics {

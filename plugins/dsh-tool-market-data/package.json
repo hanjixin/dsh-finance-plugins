@@ -1,6 +1,6 @@
 {
   "name": "@hanjixin/dsh-tool-market-data",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "DSH 美股行情数据插件 - 支持新浪财经免费数据源和 Tushare 收费数据源",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

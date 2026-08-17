@@ -31,6 +31,7 @@ interface Context {
 }
 
 export const name = "dsh-tool-market-data";
+export const inject = ["tools"];
 
 // ============================================
 // 新浪财经美股行情 API
@@ -143,6 +144,7 @@ export function apply(ctx: Context) {
       required: ["symbol"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { symbol } = args as { symbol: string };
       ctx.logger.info(`[market-data] Fetching US stock quote: ${symbol}`);
@@ -167,6 +169,7 @@ export function apply(ctx: Context) {
       required: ["symbols"],
       additionalProperties: false,
     },
+    output: { type: "object", properties: { result: { type: "object", description: "查询结果" } }, additionalProperties: false },
     handler: async (args: unknown) => {
       const { symbols } = args as { symbols: string[] };
       ctx.logger.info(`[market-data] Fetching US stock quotes: ${symbols.join(", ")}`);
