@@ -33,6 +33,7 @@ import {
   Bot,
   User,
   Settings,
+  Download,
 
 } from "lucide-react";
 
@@ -216,6 +217,25 @@ function PluginDetail({
               )}
             </button>
           </div>
+        </div>
+
+        {/* Download button */}
+        <div className="mt-4 flex gap-3">
+          <a
+            href={`/api/download/${plugin.id}`}
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#1e293b] bg-[#12121a] px-4 py-2.5 text-sm font-medium text-[#e2e8f0] transition-all hover:border-cyan-500/50 hover:bg-[#1a1a2e]"
+          >
+            <Download className="h-4 w-4" />
+            下载插件包
+          </a>
+          <a
+            href={`/api/download/${plugin.id}`}
+            download
+            className="flex items-center justify-center gap-2 rounded-lg bg-cyan-500/10 px-4 py-2.5 text-sm font-medium text-cyan-400 transition-all hover:bg-cyan-500/20"
+          >
+            <Download className="h-4 w-4" />
+            下载源码
+          </a>
         </div>
 
         {/* Tools list */}
@@ -1082,8 +1102,14 @@ export default function Home() {
                   <div className="text-xs text-[#94a3b8]">查看已安装插件、启用/禁用插件、配置插件参数</div>
                 </div>
                 <div className="rounded-lg bg-[#0a0a0f] p-3">
-                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → 插件市场</div>
-                  <div className="text-xs text-[#94a3b8]">浏览和安装社区插件（需先安装 dshmarket 插件）</div>
+                  <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → 插件市场（一键安装）</div>
+                  <div className="text-xs text-[#94a3b8]">
+                    浏览 800+ 社区插件，点击即可安装，无需重启 DSH。包含四个标签页：
+                    <span className="text-cyan-400">发现</span>、
+                    <span className="text-cyan-400">主题</span>、
+                    <span className="text-cyan-400">已安装</span>、
+                    <span className="text-cyan-400">备份与恢复</span>
+                  </div>
                 </div>
                 <div className="rounded-lg bg-[#0a0a0f] p-3">
                   <div className="mb-1 text-xs font-medium text-[#e2e8f0]">设置 → Agent 预设</div>
