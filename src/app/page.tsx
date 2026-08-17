@@ -947,6 +947,27 @@ export default function Home() {
                   4
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
+                  安装必装插件
+                </span>
+              </div>
+              <div className="space-y-2 rounded-lg bg-[#0a0a0f] p-3 font-mono text-xs text-[#10b981]">
+                <div className="text-[#475569]"># 安装必装插件（推荐）</div>
+                <div className="text-[#475569]"># modlens - 让模型可以读图</div>
+                <div>$ dsh plugin add @liustack/modlens@latest</div>
+                <div className="mt-1 text-[#475569]"># dsh-at-file - 输入框 @ 引用文件</div>
+                <div>$ dsh plugin add dsh-at-file</div>
+                <div className="mt-1 text-[#475569]"># dshmarket - 插件市场</div>
+                <div>$ dsh plugin add dshmarket</div>
+              </div>
+            </div>
+
+            {/* Step 5 */}
+            <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
+                  5
+                </span>
+                <span className="text-sm font-medium text-[#e2e8f0]">
                   安装金融插件
                 </span>
               </div>
@@ -962,11 +983,11 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Step 5 */}
+            {/* Step 6 */}
             <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
               <div className="mb-3 flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
-                  5
+                  6
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
                   配置 cordis.patch.yml
@@ -995,11 +1016,11 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Step 6 */}
+            {/* Step 7 */}
             <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
               <div className="mb-3 flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
-                  6
+                  7
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
                   配置数据源（可选）
@@ -1019,11 +1040,11 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Step 7 */}
+            {/* Step 8 */}
             <div className="rounded-xl border border-[#1e293b] bg-[#12121a] p-5">
               <div className="mb-3 flex items-center gap-2">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06b6d4]/15 font-mono text-xs text-[#06b6d4]">
-                  7
+                  8
                 </span>
                 <span className="text-sm font-medium text-[#e2e8f0]">
                   验证安装
