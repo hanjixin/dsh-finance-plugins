@@ -1,6 +1,15 @@
 /**
  * DSH Tool Plugin: Crypto
- * 加密货币行情与链上数据 - 代币价格、Gas费、链上指标
+ * 加密货币行情 - CoinGecko API 实时数据
+ *
+ * 数据源：
+ * - 免费：CoinGecko API (api.coingecko.com) - 加密货币实时行情
+ * - 支持数千种代币，无需 API Key
+ *
+ * 注册工具：
+ * - get_crypto_price: 代币实时行情
+ * - get_crypto_prices: 批量代币行情
+ * - search_crypto: 搜索代币
  */
 
 interface ToolDefinition {
@@ -8,96 +17,295 @@ interface ToolDefinition {
   description: string;
   parameters: Record<string, unknown>;
 }
+
 interface Context {
-  tools: { register(tool: ToolDefinition & { handler: (...args: unknown[]) => Promise<unknown> }): void };
-  logger: { info(msg: string): void; error(msg: string): void };
+  tools: {
+    register(tool: ToolDefinition & { handler: (...args: unknown[]) => Promise<unknown> }): void;
+  };
+  logger: {
+    info(msg: string): void;
+    error(msg: string): void;
+  };
 }
 
 export const name = "dsh-tool-crypto";
 
-const CRYPTO_DATA: Record<string, Record<string, unknown>> = {
-  BTC: { symbol: "BTC", name: "Bitcoin", price: 67500, market_cap: 1320000000000, volume_24h: 28500000000, change_24h: 2.3, circulating_supply: 19500000, max_supply: 21000000 },
-  ETH: { symbol: "ETH", name: "Ethereum", price: 3450, market_cap: 415000000000, volume_24h: 15200000000, change_24h: -1.2, circulating_supply: 120200000, max_supply: null },
-  SOL: { symbol: "SOL", name: "Solana", price: 178, market_cap: 78000000000, volume_24h: 3200000000, change_24h: 5.8, circulating_supply: 438000000, max_supply: null },
-  BNB: { symbol: "BNB", name: "BNB", price: 605, market_cap: 91000000000, volume_24h: 1800000000, change_24h: 0.8, circulating_supply: 150000000, max_supply: 200000000 },
-  XRP: { symbol: "XRP", name: "XRP", price: 0.62, market_cap: 34000000000, volume_24h: 1200000000, change_24h: -0.5, circulating_supply: 54800000000, max_supply: 100000000000 },
+// ============================================
+// CoinGecko API
+// ============================================
+
+const COINGECKO_BASE = "https://api.coingecko.com/api/v3";
+
+// 常用代币 symbol -> CoinGecko id 映射
+const SYMBOL_TO_ID: Record<string, string> = {
+  BTC: "bitcoin",
+  ETH: "ethereum",
+  SOL: "solana",
+  BNB: "binancecoin",
+  XRP: "ripple",
+  ADA: "cardano",
+  DOGE: "dogecoin",
+  DOT: "polkadot",
+  AVAX: "avalanche-2",
+  MATIC: "matic-network",
+  LINK: "chainlink",
+  UNI: "uniswap",
+  ATOM: "cosmos",
+  LTC: "litecoin",
+  ARB: "arbitrum",
+  OP: "optimism",
+  APT: "aptos",
+  SUI: "sui",
+  NEAR: "near",
+  FIL: "filecoin",
+  USDT: "tether",
+  USDC: "usd-coin",
 };
 
-const GAS_DATA: Record<string, Record<string, unknown>> = {
-  Ethereum: { chain: "Ethereum", gas_price_gwei: 25, base_fee_gwei: 18, priority_fee_gwei: 2, avg_tx_cost_usd: 3.5, network_utilization: 0.52 },
-  "BSC": { chain: "BSC", gas_price_gwei: 3, base_fee_gwei: 1, priority_fee_gwei: 1, avg_tx_cost_usd: 0.12, network_utilization: 0.38 },
-  Polygon: { chain: "Polygon", gas_price_gwei: 35, base_fee_gwei: 30, priority_fee_gwei: 5, avg_tx_cost_usd: 0.02, network_utilization: 0.25 },
-  Arbitrum: { chain: "Arbitrum", gas_price_gwei: 0.12, base_fee_gwei: 0.1, priority_fee_gwei: 0.02, avg_tx_cost_usd: 0.08, network_utilization: 0.45 },
-};
-
-function getTokenPrice(symbol: string): Record<string, unknown> {
-  const data = CRYPTO_DATA[symbol.toUpperCase()];
-  if (!data) return { error: `不支持的代币: ${symbol}`, supported: Object.keys(CRYPTO_DATA) };
-  return { ...data, timestamp: new Date().toISOString() };
+/**
+ * 根据 symbol 获取 CoinGecko ID
+ */
+function resolveCoinId(symbol: string): string {
+  const upper = symbol.toUpperCase();
+  return SYMBOL_TO_ID[upper] || upper.toLowerCase();
 }
 
-function getGasPrice(chain: string): Record<string, unknown> {
-  const data = GAS_DATA[chain];
-  if (!data) return { error: `不支持的链: ${chain}`, supported: Object.keys(GAS_DATA) };
-  return { ...data, timestamp: new Date().toISOString() };
+/**
+ * 获取单个代币实时行情
+ * API: /simple/price?ids=bitcoin&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true
+ */
+async function fetchCryptoPrice(symbol: string): Promise<Record<string, unknown>> {
+  const coinId = resolveCoinId(symbol);
+
+  try {
+    const url = `${COINGECKO_BASE}/simple/price?ids=${encodeURIComponent(coinId)}&vs_currencies=usd,cny&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true&include_last_updated_at=true`;
+    const res = await fetch(url, {
+      headers: { "Accept": "application/json" },
+    });
+
+    if (!res.ok) {
+      if (res.status === 429) {
+        return { error: "CoinGecko API 请求频率超限，请稍后重试", symbol };
+      }
+      return { error: `CoinGecko API 返回错误: ${res.status}`, symbol };
+    }
+
+    const data = await res.json() as Record<string, {
+      usd?: number;
+      cny?: number;
+      usd_market_cap?: number;
+      usd_24h_vol?: number;
+      usd_24h_change?: number;
+      last_updated_at?: number;
+    }>;
+
+    const coinData = data[coinId];
+    if (!coinData || coinData.usd === undefined) {
+      return { error: `未找到代币: ${symbol} (id: ${coinId})`, symbol };
+    }
+
+    return {
+      symbol: symbol.toUpperCase(),
+      coingecko_id: coinId,
+      price_usd: coinData.usd,
+      price_cny: coinData.cny,
+      market_cap_usd: coinData.usd_market_cap,
+      volume_24h_usd: coinData.usd_24h_vol,
+      change_24h_pct: coinData.usd_24h_change ? Math.round(coinData.usd_24h_change * 100) / 100 : null,
+      last_updated: coinData.last_updated_at ? new Date(coinData.last_updated_at * 1000).toISOString() : null,
+      timestamp: new Date().toISOString(),
+      source: "coingecko",
+    };
+  } catch (err) {
+    return {
+      error: `获取加密货币行情失败: ${err instanceof Error ? err.message : String(err)}`,
+      symbol,
+    };
+  }
 }
 
-function getDeFiMetrics(protocol: string): Record<string, unknown> {
-  const protocols: Record<string, Record<string, unknown>> = {
-    Uniswap: { name: "Uniswap", type: "DEX", tvl: 4200000000, volume_24h: 850000000, fees_24h: 2500000, chains: ["Ethereum", "Arbitrum", "Polygon", "Optimism"] },
-    Aave: { name: "Aave", type: "Lending", tvl: 11500000000, volume_24h: 320000000, fees_24h: 1200000, chains: ["Ethereum", "Polygon", "Avalanche", "Arbitrum"] },
-    Lido: { name: "Lido", type: "Liquid Staking", tvl: 28000000000, volume_24h: 0, fees_24h: 450000, chains: ["Ethereum"] },
-    MakerDAO: { name: "MakerDAO", type: "CDP", tvl: 8500000000, volume_24h: 0, fees_24h: 680000, chains: ["Ethereum"] },
-  };
-  const data = protocols[protocol];
-  if (!data) return { error: `不支持的协议: ${protocol}`, supported: Object.keys(protocols) };
-  return { ...data, timestamp: new Date().toISOString() };
+/**
+ * 批量获取代币行情
+ * API: /simple/price?ids=bitcoin,ethereum&vs_currencies=usd
+ */
+async function fetchCryptoPrices(symbols: string[]): Promise<Record<string, unknown>> {
+  const coinIds = symbols.map(s => resolveCoinId(s));
+  const idsStr = coinIds.join(",");
+
+  try {
+    const url = `${COINGECKO_BASE}/simple/price?ids=${encodeURIComponent(idsStr)}&vs_currencies=usd,cny&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true`;
+    const res = await fetch(url, {
+      headers: { "Accept": "application/json" },
+    });
+
+    if (!res.ok) {
+      return { error: `CoinGecko API 返回错误: ${res.status}` };
+    }
+
+    const data = await res.json() as Record<string, {
+      usd?: number;
+      cny?: number;
+      usd_market_cap?: number;
+      usd_24h_vol?: number;
+      usd_24h_change?: number;
+    }>;
+
+    const results: Record<string, unknown>[] = [];
+    for (let i = 0; i < symbols.length; i++) {
+      const coinId = coinIds[i];
+      const coinData = data[coinId];
+      if (coinData && coinData.usd !== undefined) {
+        results.push({
+          symbol: symbols[i].toUpperCase(),
+          price_usd: coinData.usd,
+          price_cny: coinData.cny,
+          market_cap_usd: coinData.usd_market_cap,
+          volume_24h_usd: coinData.usd_24h_vol,
+          change_24h_pct: coinData.usd_24h_change ? Math.round(coinData.usd_24h_change * 100) / 100 : null,
+        });
+      } else {
+        results.push({ symbol: symbols[i].toUpperCase(), error: "未找到" });
+      }
+    }
+
+    return {
+      prices: results,
+      count: results.length,
+      timestamp: new Date().toISOString(),
+      source: "coingecko",
+    };
+  } catch (err) {
+    return {
+      error: `批量获取行情失败: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }
+
+/**
+ * 搜索代币
+ * API: /search?query=bitcoin
+ */
+async function searchCrypto(query: string): Promise<Record<string, unknown>> {
+  try {
+    const url = `${COINGECKO_BASE}/search?query=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
+      headers: { "Accept": "application/json" },
+    });
+
+    if (!res.ok) {
+      return { error: `CoinGecko API 返回错误: ${res.status}` };
+    }
+
+    const data = await res.json() as {
+      coins?: Array<{
+        item: {
+          id: string;
+          name: string;
+          symbol: string;
+          market_cap_rank: number | null;
+          thumb: string;
+          large: string;
+        };
+      }>;
+    };
+
+    const coins = (data.coins || []).slice(0, 10).map(c => ({
+      id: c.item.id,
+      name: c.item.name,
+      symbol: c.item.symbol,
+      market_cap_rank: c.item.market_cap_rank,
+      thumb: c.item.thumb,
+    }));
+
+    return {
+      query,
+      results: coins,
+      count: coins.length,
+      source: "coingecko",
+    };
+  } catch (err) {
+    return {
+      error: `搜索失败: ${err instanceof Error ? err.message : String(err)}`,
+      query,
+    };
+  }
+}
+
+// ============================================
+// DSH Plugin 注册
+// ============================================
 
 export function apply(ctx: Context) {
-  ctx.logger.info("[crypto] Loading crypto tools...");
+  ctx.logger.info("[crypto] Loading crypto tools (CoinGecko)...");
 
   ctx.tools.register({
     name: "get_crypto_price",
-    description: "获取加密货币实时行情。支持 BTC/ETH/SOL/BNB/XRP，返回价格、市值、24h成交量和涨跌幅。",
+    description:
+      "获取加密货币实时行情（CoinGecko 数据）。支持 BTC/ETH/SOL/BNB/XRP/ADA/DOGE 等数千种代币。返回 USD/CNY 价格、市值、24h成交量、涨跌幅。",
     parameters: {
       type: "object",
-      properties: { symbol: { type: "string", description: "代币符号，如 BTC、ETH" } },
+      properties: {
+        symbol: {
+          type: "string",
+          description: "代币符号，如 BTC、ETH、SOL、DOGE、ADA 等",
+        },
+      },
       required: ["symbol"],
+      additionalProperties: false,
     },
     handler: async (args: unknown) => {
       const { symbol } = args as { symbol: string };
-      return getTokenPrice(symbol);
+      ctx.logger.info(`[crypto] Fetching price: ${symbol}`);
+      return fetchCryptoPrice(symbol);
     },
   });
 
   ctx.tools.register({
-    name: "get_gas_price",
-    description: "获取区块链网络 Gas 费用。支持 Ethereum/BSC/Polygon/Arbitrum，返回当前 Gas 价格和预估交易成本。",
+    name: "get_crypto_prices",
+    description:
+      "批量获取多个加密货币的实时行情。输入代币符号列表，一次性返回所有代币的价格、市值等信息。",
     parameters: {
       type: "object",
-      properties: { chain: { type: "string", description: "链名称" } },
-      required: ["chain"],
+      properties: {
+        symbols: {
+          type: "array",
+          items: { type: "string" },
+          description: "代币符号列表，如 [\"BTC\", \"ETH\", \"SOL\"]",
+        },
+      },
+      required: ["symbols"],
+      additionalProperties: false,
     },
     handler: async (args: unknown) => {
-      const { chain } = args as { chain: string };
-      return getGasPrice(chain);
+      const { symbols } = args as { symbols: string[] };
+      ctx.logger.info(`[crypto] Fetching prices: ${symbols.join(", ")}`);
+      return fetchCryptoPrices(symbols);
     },
   });
 
   ctx.tools.register({
-    name: "get_defi_metrics",
-    description: "获取 DeFi 协议核心指标（TVL、24h交易量、手续费收入等）。支持 Uniswap/Aave/Lido/MakerDAO。",
+    name: "search_crypto",
+    description:
+      "搜索加密货币。输入关键词（代币名称或符号），返回匹配的代币列表，包含名称、符号、市值排名等信息。用于查找不确定的代币 ID。",
     parameters: {
       type: "object",
-      properties: { protocol: { type: "string", description: "协议名称" } },
-      required: ["protocol"],
+      properties: {
+        query: {
+          type: "string",
+          description: "搜索关键词，如 bitcoin、ethereum、solana",
+        },
+      },
+      required: ["query"],
+      additionalProperties: false,
     },
     handler: async (args: unknown) => {
-      const { protocol } = args as { protocol: string };
-      return getDeFiMetrics(protocol);
+      const { query } = args as { query: string };
+      ctx.logger.info(`[crypto] Searching: ${query}`);
+      return searchCrypto(query);
     },
   });
 
-  ctx.logger.info("[crypto] 3 crypto tools registered");
+  ctx.logger.info("[crypto] 3 crypto tools registered (source: CoinGecko)");
 }
+
+export { fetchCryptoPrice, fetchCryptoPrices, searchCrypto };

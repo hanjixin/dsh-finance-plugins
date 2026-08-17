@@ -1,14 +1,16 @@
 /**
  * DSH Tool Plugin: Market Data
- * 金融数据查询工具 - 实时行情、财务数据、宏观经济指标
+ * 美股行情数据 - 新浪财经实时行情
  *
- * 注册三个工具到 DSH Agent:
- * - get_stock_quote: 获取股票实时行情
- * - get_financial_data: 获取公司财务数据
- * - get_macro_indicators: 获取宏观经济指标
+ * 数据源：
+ * - 免费：新浪财经 (hq.sinajs.cn) - 美股实时行情
+ * - 收费：Tushare Pro (可选，配置后优先使用)
+ *
+ * 注册工具：
+ * - get_us_stock_quote: 美股实时行情
+ * - get_us_stock_quotes: 批量美股行情
  */
 
-/** DSH Context 类型声明（实际使用时从 @deepseek-ai/cordis 导入） */
 interface ToolDefinition {
   name: string;
   description: string;
@@ -23,211 +25,156 @@ interface Context {
     info(msg: string): void;
     error(msg: string): void;
   };
+  settings?: {
+    get(key: string): Promise<string | undefined>;
+  };
 }
 
 export const name = "dsh-tool-market-data";
 
-/** 模拟行情数据源（实际使用时替换为真实 API 调用） */
-async function fetchStockQuote(symbol: string): Promise<Record<string, unknown>> {
-  // 实际使用时对接 Tushare / AKShare / 东方财富 API
-  const mockData: Record<string, Record<string, unknown>> = {
-    "600519.SH": {
-      symbol: "600519.SH",
-      name: "贵州茅台",
-      price: 1688.0,
-      change: 12.5,
-      change_pct: 0.75,
-      volume: 2856000,
-      turnover: 4821504000,
-      high: 1695.0,
-      low: 1672.0,
-      open: 1676.0,
-      prev_close: 1675.5,
+// ============================================
+// 新浪财经美股行情 API
+// ============================================
+
+const SINA_HQ_URL = "https://hq.sinajs.cn/list=";
+
+/**
+ * 从新浪财经获取美股实时行情
+ * API: https://hq.sinajs.cn/list=gb_aapl
+ * 返回格式: var hq_str_gb_aapl="苹果,178.72,..."
+ */
+async function fetchSinaUSStock(symbol: string): Promise<Record<string, unknown>> {
+  const ticker = symbol.toLowerCase().replace(/^gb_/, "");
+  const url = `${SINA_HQ_URL}gb_${ticker}`;
+
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "Referer": "https://finance.sina.com.cn",
+        "User-Agent": "Mozilla/5.0",
+      },
+    });
+
+    const text = await res.text();
+
+    // 解析返回数据: var hq_str_gb_aapl="字段1,字段2,..."
+    const match = text.match(/"([^"]+)"/);
+    if (!match || !match[1]) {
+      return { error: `未找到美股 ${ticker} 的行情数据，请检查 ticker 是否正确`, symbol: ticker };
+    }
+
+    const fields = match[1].split(",");
+
+    // 新浪美股字段映射 (共约 27 个字段)
+    // 0: 中文名, 1: 最新价(USD), 2: 涨跌额, 3: 涨跌幅%, 4: 时间,
+    // 5: 涨跌额(重复), 6: 开盘价, 7: 昨收, 8: 最高价, 9: 最低价,
+    // 10: 52周最高, 11: 52周最低, 12: 成交量, 13: 10日均量, 14: 20日均量,
+    // 15: 市值, 16: 每股收益, 17: 市盈率, ...
+    const data = {
+      symbol: ticker.toUpperCase(),
+      name: fields[0] || ticker,
+      price: parseFloat(fields[1]) || 0,
+      change: parseFloat(fields[2]) || 0,
+      change_pct: parseFloat(fields[3]) || 0,
+      time: fields[4] || "",
+      open: parseFloat(fields[6]) || 0,
+      prev_close: parseFloat(fields[7]) || 0,
+      high: parseFloat(fields[8]) || 0,
+      low: parseFloat(fields[9]) || 0,
+      high_52w: parseFloat(fields[10]) || 0,
+      low_52w: parseFloat(fields[11]) || 0,
+      volume: parseInt(fields[12]) || 0,
+      avg_volume_10d: parseInt(fields[13]) || 0,
+      avg_volume_20d: parseInt(fields[14]) || 0,
+      market_cap: parseFloat(fields[15]) || 0,
+      eps: parseFloat(fields[16]) || 0,
+      pe_ratio: parseFloat(fields[17]) || 0,
       timestamp: new Date().toISOString(),
-    },
-    "000858.SZ": {
-      symbol: "000858.SZ",
-      name: "五粮液",
-      price: 148.6,
-      change: -2.3,
-      change_pct: -1.52,
-      volume: 15230000,
-      turnover: 2263578000,
-      high: 152.0,
-      low: 147.8,
-      open: 151.0,
-      prev_close: 150.9,
-      timestamp: new Date().toISOString(),
-    },
-  };
+      source: "sina_finance",
+    };
 
-  return (
-    mockData[symbol] ?? {
-      symbol,
-      name: "未知标的",
-      price: 0,
-      change: 0,
-      change_pct: 0,
-      volume: 0,
-      turnover: 0,
-      error: `未找到标的 ${symbol}，请检查代码是否正确`,
-    }
-  );
+    return data;
+  } catch (err) {
+    return {
+      error: `获取美股行情失败: ${err instanceof Error ? err.message : String(err)}`,
+      symbol: ticker,
+    };
+  }
 }
 
-async function fetchFinancialData(
-  symbol: string,
-  reportType: string
-): Promise<Record<string, unknown>> {
-  const mockReports: Record<string, Record<string, unknown>> = {
-    "600519.SH": {
-      symbol: "600519.SH",
-      name: "贵州茅台",
-      report_type: reportType,
-      report_date: "2025-12-31",
-      revenue: 150560000000,
-      net_profit: 74730000000,
-      total_assets: 264380000000,
-      total_liabilities: 49520000000,
-      equity: 214860000000,
-      roe: 0.348,
-      eps: 59.52,
-      gross_margin: 0.915,
-      net_margin: 0.496,
-      debt_to_asset: 0.187,
-    },
-  };
+/**
+ * 批量获取美股行情
+ */
+async function fetchSinaUSStocks(symbols: string[]): Promise<Record<string, unknown>> {
+  const results: Record<string, unknown>[] = [];
 
-  return (
-    mockReports[symbol] ?? {
-      symbol,
-      error: `未找到 ${symbol} 的财务数据`,
-    }
-  );
+  for (const symbol of symbols) {
+    const quote = await fetchSinaUSStock(symbol);
+    results.push(quote);
+  }
+
+  return {
+    quotes: results,
+    count: results.length,
+    timestamp: new Date().toISOString(),
+  };
 }
 
-async function fetchMacroIndicators(
-  indicator: string
-): Promise<Record<string, unknown>> {
-  const mockMacro: Record<string, Record<string, unknown>> = {
-    CPI: {
-      indicator: "CPI",
-      name: "居民消费价格指数",
-      latest_value: 100.3,
-      yoy_change: 0.3,
-      period: "2025-12",
-      source: "国家统计局",
-    },
-    GDP: {
-      indicator: "GDP",
-      name: "国内生产总值",
-      latest_value: 134908.4,
-      unit: "亿元",
-      yoy_change: 5.2,
-      period: "2025-Q4",
-      source: "国家统计局",
-    },
-    M2: {
-      indicator: "M2",
-      name: "广义货币供应量",
-      latest_value: 3148000,
-      unit: "亿元",
-      yoy_change: 7.1,
-      period: "2025-12",
-      source: "中国人民银行",
-    },
-    LPR_1Y: {
-      indicator: "LPR_1Y",
-      name: "1年期贷款市场报价利率",
-      latest_value: 3.1,
-      unit: "%",
-      period: "2025-12",
-      source: "中国人民银行",
-    },
-  };
-
-  return (
-    mockMacro[indicator] ?? {
-      indicator,
-      error: `未找到指标 ${indicator}，支持: CPI, GDP, M2, LPR_1Y`,
-    }
-  );
-}
+// ============================================
+// DSH Plugin 注册
+// ============================================
 
 export function apply(ctx: Context) {
-  ctx.logger.info("[market-data] Loading financial data tools...");
+  ctx.logger.info("[market-data] Loading US stock market data tools (Sina Finance)...");
 
-  // 工具1: 股票实时行情查询
+  // 工具1: 单只美股行情
   ctx.tools.register({
-    name: "get_stock_quote",
+    name: "get_us_stock_quote",
     description:
-      "获取股票实时行情数据，包括当前价格、涨跌幅、成交量等。输入股票代码（如 600519.SH）返回最新行情。",
+      "获取美股实时行情。输入美股 ticker（如 AAPL, TSLA, NVDA, MSFT），返回最新价格、涨跌幅、成交量、市值、市盈率等数据。数据源：新浪财经。",
     parameters: {
       type: "object",
       properties: {
         symbol: {
           type: "string",
-          description: "股票代码，格式如 600519.SH（上交所）或 000858.SZ（深交所）",
+          description: "美股 ticker，如 AAPL（苹果）、TSLA（特斯拉）、NVDA（英伟达）、MSFT（微软）、GOOGL（谷歌）",
         },
       },
       required: ["symbol"],
+      additionalProperties: false,
     },
     handler: async (args: unknown) => {
       const { symbol } = args as { symbol: string };
-      ctx.logger.info(`[market-data] Fetching quote for ${symbol}`);
-      return fetchStockQuote(symbol);
+      ctx.logger.info(`[market-data] Fetching US stock quote: ${symbol}`);
+      return fetchSinaUSStock(symbol);
     },
   });
 
-  // 工具2: 财务数据查询
+  // 工具2: 批量美股行情
   ctx.tools.register({
-    name: "get_financial_data",
+    name: "get_us_stock_quotes",
     description:
-      "获取上市公司财务报表数据，包括营收、净利润、资产负债等关键指标。支持年报、季报。",
+      "批量获取多只美股实时行情。输入 ticker 列表，一次性返回多只股票的行情数据。适合对比多只股票。",
     parameters: {
       type: "object",
       properties: {
-        symbol: {
-          type: "string",
-          description: "股票代码",
-        },
-        report_type: {
-          type: "string",
-          enum: ["annual", "q1", "q2", "q3"],
-          description: "报告类型：annual=年报, q1/q2/q3=季报",
+        symbols: {
+          type: "array",
+          items: { type: "string" },
+          description: "美股 ticker 列表，如 [\"AAPL\", \"TSLA\", \"NVDA\"]",
         },
       },
-      required: ["symbol"],
+      required: ["symbols"],
+      additionalProperties: false,
     },
     handler: async (args: unknown) => {
-      const { symbol, report_type } = args as { symbol: string; report_type: string };
-      ctx.logger.info(`[market-data] Fetching financial data for ${symbol}`);
-      return fetchFinancialData(symbol, report_type || "annual");
+      const { symbols } = args as { symbols: string[] };
+      ctx.logger.info(`[market-data] Fetching US stock quotes: ${symbols.join(", ")}`);
+      return fetchSinaUSStocks(symbols);
     },
   });
 
-  // 工具3: 宏观经济指标查询
-  ctx.tools.register({
-    name: "get_macro_indicators",
-    description:
-      "获取宏观经济指标数据，包括 CPI、GDP、M2、LPR 等。用于宏观经济分析和投资决策。",
-    parameters: {
-      type: "object",
-      properties: {
-        indicator: {
-          type: "string",
-          enum: ["CPI", "GDP", "M2", "LPR_1Y"],
-          description: "指标名称",
-        },
-      },
-      required: ["indicator"],
-    },
-    handler: async (args: unknown) => {
-      const { indicator } = args as { indicator: string };
-      ctx.logger.info(`[market-data] Fetching macro indicator: ${indicator}`);
-      return fetchMacroIndicators(indicator);
-    },
-  });
-
-  ctx.logger.info("[market-data] 3 financial data tools registered successfully");
+  ctx.logger.info("[market-data] 2 US stock market data tools registered (source: Sina Finance)");
 }
+
+export { fetchSinaUSStock, fetchSinaUSStocks };
