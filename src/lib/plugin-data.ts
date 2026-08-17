@@ -30,7 +30,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "TrendingUp",
-    version: "1.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_us_stock_quote", description: "获取美股实时行情（新浪财经）" },
@@ -51,7 +51,7 @@ export const plugins: PluginInfo[] = [
     category: "analysis",
     categoryLabel: "分析技能",
     icon: "FileText",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "analyze_financial_report", description: "解析财报，提取关键财务指标" },
@@ -73,7 +73,7 @@ export const plugins: PluginInfo[] = [
     category: "risk",
     categoryLabel: "风控安全",
     icon: "Shield",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "evaluate_transaction_risk", description: "评估交易风险" },
@@ -95,7 +95,7 @@ export const plugins: PluginInfo[] = [
     category: "quant",
     categoryLabel: "量化工具",
     icon: "BarChart3",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "beta",
     tools: [
       { name: "calculate_indicator", description: "计算技术指标（MA/EMA/MACD/RSI/BOLL/KDJ）" },
@@ -116,7 +116,7 @@ export const plugins: PluginInfo[] = [
     category: "sentiment",
     categoryLabel: "舆情监控",
     icon: "Newspaper",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "beta",
     tools: [
       { name: "get_market_news", description: "获取金融市场新闻" },
@@ -138,7 +138,7 @@ export const plugins: PluginInfo[] = [
     category: "compliance",
     categoryLabel: "合规审查",
     icon: "BadgeCheck",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "alpha",
     tools: [
       { name: "screen_sanctions", description: "制裁名单筛查（OFAC/UN/EU/HMT）" },
@@ -160,7 +160,7 @@ export const plugins: PluginInfo[] = [
     category: "portfolio",
     categoryLabel: "投资管理",
     icon: "PieChart",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "beta",
     tools: [
       { name: "analyze_portfolio", description: "分析投资组合配置和风险" },
@@ -182,7 +182,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "Globe",
-    version: "1.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_exchange_rate", description: "获取实时外汇汇率（欧洲央行）" },
@@ -204,7 +204,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "Bitcoin",
-    version: "1.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_crypto_price", description: "获取加密货币实时行情（CoinGecko）" },
@@ -226,7 +226,7 @@ export const plugins: PluginInfo[] = [
     category: "risk",
     categoryLabel: "风控安全",
     icon: "CreditCard",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "score_personal_credit", description: "个人信用评分" },
@@ -247,7 +247,7 @@ export const plugins: PluginInfo[] = [
     category: "analysis",
     categoryLabel: "分析技能",
     icon: "Leaf",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "beta",
     tools: [
       { name: "get_esg_rating", description: "获取公司 ESG 评级详情" },
@@ -268,7 +268,7 @@ export const plugins: PluginInfo[] = [
     category: "analysis",
     categoryLabel: "分析技能",
     icon: "FileSearch",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "generate_due_diligence_report", description: "生成企业尽职调查报告" },
@@ -288,7 +288,7 @@ export const plugins: PluginInfo[] = [
     category: "portfolio",
     categoryLabel: "投资管理",
     icon: "BarChart3",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "beta",
     tools: [
       { name: "get_fund_info", description: "获取基金详细信息" },
@@ -309,7 +309,7 @@ export const plugins: PluginInfo[] = [
     category: "compliance",
     categoryLabel: "合规审查",
     icon: "Scale",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "search_policies", description: "搜索金融监管政策" },
@@ -330,7 +330,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "Calculator",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "calculate_personal_income_tax", description: "计算个人所得税" },
@@ -353,7 +353,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "TrendingUp",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_a_stock_quote", description: "获取A股实时行情" },
@@ -375,7 +375,7 @@ export const plugins: PluginInfo[] = [
     category: "data",
     categoryLabel: "数据工具",
     icon: "Globe",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_economic_indicator", description: "查询经济指标" },
@@ -397,7 +397,7 @@ export const plugins: PluginInfo[] = [
     category: "portfolio",
     categoryLabel: "投资管理",
     icon: "PiggyBank",
-    version: "0.1.0",
+    version: "1.2.0",
     status: "stable",
     tools: [
       { name: "get_fund_nav", description: "查询基金净值" },
