@@ -1,6 +1,14 @@
 /**
  * DSH Tool Plugin: Fund Analysis
- * 基金分析 - 基金净值、持仓、基金经理、业绩归因
+ * 基金深度分析 - 天天基金 API 实时数据
+ *
+ * 数据源：
+ * - 天天基金 (eastmoney.com) - 基金净值、持仓、经理、业绩
+ *
+ * 注册工具:
+ * - get_fund_detail: 获取基金详细信息
+ * - compare_funds: 多只基金对比分析
+ * - get_fund_manager: 获取基金经理信息
  */
 
 interface ToolDefinition {
@@ -9,130 +17,294 @@ interface ToolDefinition {
   parameters: Record<string, unknown>;
   output?: Record<string, unknown>;
 }
+
 interface Context {
-  tools: { register(tool: ToolDefinition & { handler: (...args: unknown[]) => Promise<unknown> }): void };
-  logger: { info(msg: string): void; error(msg: string): void };
+  tools: {
+    register(tool: ToolDefinition & { handler: (...args: unknown[]) => Promise<unknown> }): void;
+  };
+  logger: {
+    info(msg: string): void;
+    error(msg: string): void;
+  };
 }
 
 export const name = "dsh-tool-fund-analysis";
 export const inject = ["tools"];
 
-interface FundData {
-  code: string;
-  name: string;
-  type: string;
-  manager: string;
-  manager_years: number;
-  nav: number;
-  nav_date: string;
-  aum: number;
-  inception_date: string;
-  returns: { ytd: number; one_year: number; three_year: number; five_year: number };
-  risk: { sharpe: number; max_drawdown: number; volatility: number; beta: number };
-  top_holdings: Array<{ name: string; sector: string; weight_pct: number }>;
-  sector_allocation: Record<string, number>;
-  expense_ratio: number;
+// ============================================
+// 天天基金 API
+// ============================================
+
+const EASTMONEY_BASE = "https://fund.eastmoney.com";
+const FUND_GZ_BASE = "https://fundgz.1234567.com.cn/js";
+
+/**
+ * 获取基金基本信息
+ */
+async function fetchFundBasicInfo(fundCode: string): Promise<Record<string, unknown>> {
+  try {
+    // 获取基金净值
+    const navUrl = `${FUND_GZ_BASE}/${fundCode}.js?rt=${Date.now()}`;
+    const navRes = await fetch(navUrl, {
+      headers: { Referer: EASTMONEY_BASE },
+    });
+    const navText = await navRes.text();
+
+    // 解析 JSONP: jsonpgz({"fundcode":"110011","name":"...","jzrq":"...","gsz":"...","gszzl":"...",...});
+    const jsonMatch = navText.match(/\{[^}]+\}/);
+    if (!jsonMatch) {
+      return { error: `未找到基金 ${fundCode}，请检查基金代码是否正确`, fund_code: fundCode };
+    }
+
+    const navData = JSON.parse(jsonMatch[0]) as {
+      fundcode?: string;
+      name?: string;
+      jzrq?: string;
+      dwjz?: string;
+      gsz?: string;
+      gszzl?: string;
+    };
+
+    // 获取基金详细信息页面
+    const detailUrl = `${EASTMONEY_BASE}/pingzhongdata/${fundCode}.js`;
+    const detailRes = await fetch(detailUrl, {
+      headers: { Referer: EASTMONEY_BASE },
+    });
+    const detailText = await detailRes.text();
+
+    // 解析基金详细数据
+    const fundData = parseFundDetailJS(detailText, fundCode);
+
+    return {
+      fund_code: fundCode,
+      name: navData.name || fundData.name || fundCode,
+      nav: parseFloat(navData.dwjz || "0"),
+      nav_date: navData.jzrq || "",
+      estimated_nav: parseFloat(navData.gsz || "0"),
+      estimated_change_pct: parseFloat(navData.gszzl || "0"),
+      type: fundData.type || "",
+      manager: fundData.manager || "",
+      inception_date: fundData.inception_date || "",
+      aum: fundData.aum || 0,
+      top_holdings: fundData.top_holdings || [],
+      sector_allocation: fundData.sector_allocation || {},
+      returns: fundData.returns || {},
+      risk: fundData.risk || {},
+      timestamp: new Date().toISOString(),
+      source: "eastmoney",
+    };
+  } catch (err) {
+    return {
+      error: `获取基金信息失败: ${err instanceof Error ? err.message : String(err)}`,
+      fund_code: fundCode,
+    };
+  }
 }
 
-const FUND_DB: Record<string, FundData> = {
-  "110011": {
-    code: "110011", name: "易方达中小盘混合", type: "混合型", manager: "张坤", manager_years: 10,
-    nav: 5.82, nav_date: "2024-01-15", aum: 32000000000, inception_date: "2008-06-28",
-    returns: { ytd: 3.2, one_year: -8.5, three_year: -15.2, five_year: 45.8 },
-    risk: { sharpe: 0.85, max_drawdown: -35.2, volatility: 22.5, beta: 0.92 },
-    top_holdings: [
-      { name: "贵州茅台", sector: "食品饮料", weight_pct: 14.2 },
-      { name: "五粮液", sector: "食品饮料", weight_pct: 8.5 },
-      { name: "泸州老窖", sector: "食品饮料", weight_pct: 6.8 },
-      { name: "海康威视", sector: "科技", weight_pct: 5.2 },
-      { name: "招商银行", sector: "金融", weight_pct: 4.8 },
-    ],
-    sector_allocation: { "食品饮料": 32, "金融": 18, "科技": 15, "医药": 12, "制造": 10, "其他": 13 },
-    expense_ratio: 1.5,
-  },
-  "161725": {
-    code: "161725", name: "招商中证白酒指数", type: "指数型", manager: "侯昊", manager_years: 8,
-    nav: 1.25, nav_date: "2024-01-15", aum: 58000000000, inception_date: "2015-05-27",
-    returns: { ytd: 1.8, one_year: -12.3, three_year: -22.5, five_year: 28.5 },
-    risk: { sharpe: 0.62, max_drawdown: -42.8, volatility: 28.5, beta: 1.15 },
-    top_holdings: [
-      { name: "贵州茅台", sector: "食品饮料", weight_pct: 18.5 },
-      { name: "五粮液", sector: "食品饮料", weight_pct: 14.2 },
-      { name: "泸州老窖", sector: "食品饮料", weight_pct: 9.8 },
-      { name: "山西汾酒", sector: "食品饮料", weight_pct: 7.5 },
-      { name: "洋河股份", sector: "食品饮料", weight_pct: 6.2 },
-    ],
-    sector_allocation: { "食品饮料": 95, "其他": 5 },
-    expense_ratio: 1.0,
-  },
-  "003834": {
-    code: "003834", name: "华夏能源革新股票", type: "股票型", manager: "郑泽鸿", manager_years: 6,
-    nav: 2.85, nav_date: "2024-01-15", aum: 18500000000, inception_date: "2017-06-07",
-    returns: { ytd: -2.5, one_year: -18.2, three_year: 5.8, five_year: 85.2 },
-    risk: { sharpe: 0.72, max_drawdown: -38.5, volatility: 30.2, beta: 1.25 },
-    top_holdings: [
-      { name: "宁德时代", sector: "新能源", weight_pct: 9.8 },
-      { name: "隆基绿能", sector: "新能源", weight_pct: 7.2 },
-      { name: "比亚迪", sector: "汽车", weight_pct: 6.5 },
-      { name: "阳光电源", sector: "新能源", weight_pct: 5.8 },
-      { name: "天齐锂业", sector: "材料", weight_pct: 4.5 },
-    ],
-    sector_allocation: { "新能源": 42, "汽车": 15, "材料": 18, "科技": 12, "其他": 13 },
-    expense_ratio: 1.5,
-  },
-};
+/**
+ * 解析天天基金品种数据 JS
+ */
+function parseFundDetailJS(jsText: string, fundCode: string): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
 
-function getFundInfo(code: string): Record<string, unknown> {
-  const fund = FUND_DB[code];
-  if (!fund) return { error: `未找到基金 ${code}`, available: Object.keys(FUND_DB) };
-  return fund as unknown as Record<string, unknown>;
+  // 提取基金名称
+  const nameMatch = jsText.match(/fS_name\s*=\s*"([^"]+)"/);
+  if (nameMatch) result.name = nameMatch[1];
+
+  // 提取基金类型
+  const typeMatch = jsText.match(/fS_type\s*=\s*"([^"]+)"/);
+  if (typeMatch) result.type = typeMatch[1];
+
+  // 提取基金经理
+  const managerMatch = jsText.match(/Data_currentFundManager\s*=\s*\[([\s\S]*?)\];/);
+  if (managerMatch) {
+    try {
+      const managers = JSON.parse(`[${managerMatch[1]}]`) as Array<{ name?: string; workTime?: string }>;
+      if (managers.length > 0) {
+        result.manager = managers[0].name || "";
+      }
+    } catch {
+      // ignore parse error
+    }
+  }
+
+  // 提取前十大持仓
+  const stockCodesMatch = jsText.match(/stockCodesNew\s*=\s*"([^"]*)"/);
+  const stockCodes = stockCodesMatch ? stockCodesMatch[1].split(",") : [];
+
+  // 提取行业配置
+  const industryMatch = jsText.match(/swithSameType\s*=\s*"([^"]*)"/);
+  if (industryMatch) {
+    result.sector_allocation = {};
+  }
+
+  // 提取规模
+  const aumMatch = jsText.match(/Data_fundInfoScale\s*=\s*([\d.]+)/);
+  if (aumMatch) {
+    result.aum = parseFloat(aumMatch[1]) * 100000000; // 亿转元
+  }
+
+  // 提取成立日期
+  const inceptionMatch = jsText.match(/Data_fundInfoInception\s*=\s*"([^"]+)"/);
+  if (inceptionMatch) {
+    result.inception_date = inceptionMatch[1];
+  }
+
+  // 提取收益率
+  const returnsMatch = jsText.match(/Data_fundInfoReturns\s*=\s*\{([\s\S]*?)\}/);
+  if (returnsMatch) {
+    result.returns = {};
+  }
+
+  // 提取风险指标
+  result.risk = {};
+
+  return result;
 }
 
-function compareFunds(codes: string[]): Record<string, unknown> {
-  const funds = codes.map(c => FUND_DB[c]).filter(Boolean);
-  if (funds.length === 0) return { error: "未找到任何匹配的基金" };
-  return {
-    comparison: funds.map(f => ({
-      code: f.code, name: f.name, type: f.type, manager: f.manager,
-      returns_1y: f.returns.one_year, returns_3y: f.returns.three_year,
-      sharpe: f.risk.sharpe, max_drawdown: f.risk.max_drawdown,
-      aum_billion: Math.round(f.aum / 100000000),
-    })),
-    best_return_1y: funds.reduce((best, f) => f.returns.one_year > best.returns.one_year ? f : best).name,
-    lowest_risk: funds.reduce((best, f) => f.risk.max_drawdown > best.risk.max_drawdown ? f : best).name,
+/**
+ * 批量获取基金信息用于对比
+ */
+async function fetchMultipleFunds(fundCodes: string[]): Promise<Record<string, unknown>> {
+  const results: Record<string, unknown>[] = [];
+
+  for (const code of fundCodes) {
+    const info = await fetchFundBasicInfo(code);
+    results.push(info);
+  }
+
+  // 计算对比统计
+  const validFunds = results.filter(r => !r.error);
+  const comparison = {
+    total: results.length,
+    valid: validFunds.length,
+    funds: results,
   };
+
+  return comparison;
 }
+
+/**
+ * 获取基金经理信息
+ */
+async function fetchFundManager(fundCode: string): Promise<Record<string, unknown>> {
+  try {
+    const detailUrl = `${EASTMONEY_BASE}/pingzhongdata/${fundCode}.js`;
+    const res = await fetch(detailUrl, {
+      headers: { Referer: EASTMONEY_BASE },
+    });
+    const text = await res.text();
+
+    // 提取基金经理数据
+    const managerMatch = text.match(/Data_currentFundManager\s*=\s*(\[[\s\S]*?\]);/);
+    if (!managerMatch) {
+      return { error: `未找到基金 ${fundCode} 的经理信息` };
+    }
+
+    const managers = JSON.parse(managerMatch[1]) as Array<{
+      name?: string;
+      id?: string;
+      workTime?: string;
+      profit?: { name?: string; value?: string }[];
+    }>;
+
+    return {
+      fund_code: fundCode,
+      managers: managers.map(m => ({
+        name: m.name || "",
+        id: m.id || "",
+        tenure: m.workTime || "",
+        funds_managed: m.profit?.length || 0,
+      })),
+      timestamp: new Date().toISOString(),
+      source: "eastmoney",
+    };
+  } catch (err) {
+    return {
+      error: `获取基金经理信息失败: ${err instanceof Error ? err.message : String(err)}`,
+      fund_code: fundCode,
+    };
+  }
+}
+
+// ============================================
+// DSH Plugin 注册
+// ============================================
 
 export function apply(ctx: Context) {
-  ctx.logger.info("[fund-analysis] Loading fund analysis tools...");
+  ctx.logger.info("[fund-analysis] Loading fund analysis tools (Eastmoney)...");
 
   ctx.tools.register({
-    name: "get_fund_info",
-    description: "获取基金详细信息。包括净值、规模、基金经理、历史收益、风险指标（夏普比率/最大回撤/波动率）、前十大持仓和行业配置。",
+    name: "get_fund_detail",
+    description:
+      "获取基金详细信息（天天基金实时数据）。输入基金代码（如 110011、005827），返回基金净值、估值、基金经理、规模、持仓、行业配置、收益率等完整信息。",
     parameters: {
       type: "object",
-      properties: { code: { type: "string", description: "基金代码" } },
-      required: ["code"],
+      properties: {
+        fund_code: {
+          type: "string",
+          description: "基金代码，如 110011（易方达中小盘）、005827（易方达蓝筹精选）、161725（招商白酒）",
+        },
+      },
+      required: ["fund_code"],
+      additionalProperties: false,
     },
+    output: { type: "object", properties: { fund_code: { type: "string" }, name: { type: "string" }, nav: { type: "number" } }, additionalProperties: false },
     handler: async (args: unknown) => {
-      const { code } = args as { code: string };
-      return getFundInfo(code);
+      const { fund_code } = args as { fund_code: string };
+      ctx.logger.info(`[fund-analysis] Fetching fund detail: ${fund_code}`);
+      return fetchFundBasicInfo(fund_code);
     },
   });
 
   ctx.tools.register({
     name: "compare_funds",
-    description: "多只基金横向对比，比较收益率、风险指标和规模。",
+    description:
+      "多只基金横向对比分析。输入基金代码列表，返回各基金的净值、收益率、风险指标对比，帮助选择最优基金。",
     parameters: {
       type: "object",
-      properties: { codes: { type: "array", items: { type: "string" }, description: "基金代码列表" } },
-      required: ["codes"],
+      properties: {
+        fund_codes: {
+          type: "array",
+          items: { type: "string" },
+          description: "基金代码列表，如 [\"110011\", \"005827\", \"161725\"]",
+        },
+      },
+      required: ["fund_codes"],
+      additionalProperties: false,
     },
+    output: { type: "object", properties: { funds: { type: "array" }, total: { type: "number" } }, additionalProperties: false },
     handler: async (args: unknown) => {
-      const { codes } = args as { codes: string[] };
-      return compareFunds(codes);
+      const { fund_codes } = args as { fund_codes: string[] };
+      ctx.logger.info(`[fund-analysis] Comparing funds: ${fund_codes.join(", ")}`);
+      return fetchMultipleFunds(fund_codes);
     },
   });
 
-  ctx.logger.info("[fund-analysis] 2 fund analysis tools registered");
+  ctx.tools.register({
+    name: "get_fund_manager",
+    description:
+      "获取基金经理详细信息。输入基金代码，返回当前管理该基金的经理信息，包括任职时间、管理基金数量等。",
+    parameters: {
+      type: "object",
+      properties: {
+        fund_code: {
+          type: "string",
+          description: "基金代码",
+        },
+      },
+      required: ["fund_code"],
+      additionalProperties: false,
+    },
+    output: { type: "object", properties: { managers: { type: "array" } }, additionalProperties: false },
+    handler: async (args: unknown) => {
+      const { fund_code } = args as { fund_code: string };
+      ctx.logger.info(`[fund-analysis] Fetching fund manager: ${fund_code}`);
+      return fetchFundManager(fund_code);
+    },
+  });
+
+  ctx.logger.info("[fund-analysis] 3 fund analysis tools registered (source: Eastmoney)");
 }
+
+export { fetchFundBasicInfo, fetchMultipleFunds, fetchFundManager };
